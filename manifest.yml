@@ -7,7 +7,90 @@ modules:
       resolver:
         function: board-resolver
       title: Rain Plan
+  # The Rovo agent. It answers in Rovo chat, and gets every scheduling fact from the actions.
+  rovo:agent:
+    - key: rain-plan-agent
+      name: Rain Plan
+      description: Replans a video shoot in Jira when it rains or a cast member is out.
+      # The prompt is in static/agent/prompt.txt, so that it can be edited like any other text.
+      prompt: resource:agent-files;prompt.txt
+      conversationStarters:
+        - What if it rains on Thursday?
+        - What if Maya is out Wednesday?
+        - Show me the shoot schedule
+      actions:
+        - get-schedule
+        - simulate-disruption
+        - apply-plan
+  # What the agent can do. The descriptions tell Rovo when to use each action, and the inputs
+  # are written by an AI model, so src/actions.js checks every one of them.
+  action:
+    - key: get-schedule
+      name: Get shoot schedule
+      function: agent-get-schedule
+      actionVerb: GET
+      description: >
+        Gets a Jira project's video shoot schedule: shoot days with dates, the scenes on each
+        day, and who is unavailable. Changes nothing. Use it first, and to turn a weekday such
+        as Wednesday into a date.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: false
+          description: >
+            The key of the Jira project (also called a space), such as RAIN. Leave it out if
+            the user did not name one, and the project they are viewing is used.
+    - key: simulate-disruption
+      name: Plan around a disruption
+      function: agent-simulate
+      actionVerb: GET
+      description: >
+        Proposes a new shoot schedule for rain or absent cast. Returns a plan ID, which scenes
+        move and why, and which fit nowhere. Nothing changes in Jira. Include every disruption
+        that applies, not just the latest one.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: false
+          description: >
+            The key of the Jira project (also called a space), such as RAIN. Leave it out if
+            the user did not name one, and the project they are viewing is used.
+        rainDates:
+          title: Rained-out dates
+          type: string
+          required: false
+          description: Rained-out shoot days as YYYY-MM-DD, separated by commas. Example 2026-12-31
+        castOut:
+          title: Cast members out
+          type: string
+          required: false
+          description: >
+            Absences as Name:YYYY-MM-DD, separated by commas, one entry per person per day.
+            Example Maya:2026-12-30,Theo:2026-12-31
+    - key: apply-plan
+      name: Apply an approved plan
+      function: agent-apply-plan
+      actionVerb: UPDATE
+      description: >
+        Changes shoot dates in Jira to match a plan. Use it only after the user has seen that
+        exact plan and clearly approved it in a later message. A "what if" question is never
+        approval.
+      inputs:
+        planId:
+          title: Plan ID
+          type: string
+          required: true
+          description: The plan ID returned by the action that made the plan the user approved.
   function:
+    # The functions behind the agent's actions. See src/actions.js.
+    - key: agent-get-schedule
+      handler: actions.getScheduleAction
+    - key: agent-simulate
+      handler: actions.simulateDisruptionAction
+    - key: agent-apply-plan
+      handler: actions.applyPlanAction
     # One backend function serves every invoke() call from the board. See src/index.js.
     - key: board-resolver
       handler: index.handler
@@ -15,6 +98,8 @@ resources:
   - key: main-custom-ui
     # Built by Vite. Forge uploads this folder as it is, so run "npm run build" before deploying.
     path: static/main-custom-ui/build
+  - key: agent-files
+    path: static/agent
 permissions:
   scopes:
     - read:jira-work

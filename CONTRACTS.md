@@ -11,6 +11,7 @@ Only the orchestrator changes this file, `src/shared/`, `manifest.yml` and the r
 | Track A | `src/engine/`, `test/engine/` |
 | Track B | `static/main-custom-ui/`, including its own `package.json` |
 | Track C | `src/index.js`, any new folders it needs under `src/`, `test/backend/` |
+| Agent track | `src/actions.js`, `static/agent/prompt.txt`, `test/actions/`, and small additions to `src/backend/` |
 | Orchestrator | `manifest.yml`, root `package.json`, `src/shared/`, `test/shared/`, the root `.md` files |
 
 In a new worktree, run `npm install` in the root and in `static/main-custom-ui`. Then `npm test` runs every test, `npm run build` builds the board, and `forge lint` checks the manifest.
@@ -79,6 +80,24 @@ Every expected failure returns `{ ok: false, error: { code, message } }`. `messa
 - Disable "Load sample shoot" and Approve while they are running.
 - In a proposed plan, leave unscheduled scenes out of each day's planned minutes.
 - Show "Best plan found" when `optimal` is false. Do not claim the fewest moves in that case.
+
+## Rovo agent (agent track)
+
+Three action functions in `src/actions.js`, called by Rovo as `(payload, context)`. They call the same core functions in `src/backend/` as the board, so the agent and the board cannot give different answers. They contain no scheduling logic of their own.
+
+| Function | Payload | Core function |
+| --- | --- | --- |
+| `getScheduleAction` | `{ projectKey? }` | `getSchedule` |
+| `simulateDisruptionAction` | `{ projectKey?, rainDates?, castOut? }` | `simulateDisruption` |
+| `applyPlanAction` | `{ planId }` | `applyPlan` |
+
+- **Inputs are untrusted:** an AI model writes them. All are text, and any can be missing, empty or wrong. Reject what does not parse, with a message that tells the agent how to correct it.
+- **Text formats:** `rainDates` is `YYYY-MM-DD` values separated by commas. `castOut` is `Name:YYYY-MM-DD` entries separated by commas. Ignore spaces and the case of names. At least one disruption is needed.
+- **Project:** use `projectKey` if given, otherwise the project in `payload.context.jira`. Look it up in Jira as the current user, which also checks that they can see it, and use the ID that Jira returns.
+- **User:** only from the function `context`, never from the payload.
+- **Applying:** `applyPlanAction` gets the project from the saved plan, after checking that the plan belongs to this user. All other checks in `applyPlan` stay as they are.
+- **Results:** `{ ok: true, ... }` or `{ ok: false, message }`. Keep them small and easy to retell: scene numbers, titles, issue keys, reasons, and every date both as `YYYY-MM-DD` and as `formatDay` text. A simulation says that nothing has been saved, and whether the plan is the best possible or only the best found. Unscheduled scenes say that they keep their old date.
+- **Prompt:** get every scheduling fact from the actions, never work out a schedule, show the plan and ask before applying it, and treat only a clear yes in a later message as approval. If a new disruption is mentioned, make a new plan that includes all of them.
 
 ## Permissions
 
