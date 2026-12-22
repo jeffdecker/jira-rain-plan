@@ -8,10 +8,8 @@ It is an entry for Codegeist 2026, whose theme is "Build with context. Ship with
 
 - Submit a complete, working entry before 3:00 PM ET on December 22, 2026.
 - Enter the Apps for Specialized Industries category, for film and video production.
-- Qualify for the Best Agents bonus ($1,500, six winners) if the Rovo agent works in production.
+- Qualify for the Best Agents bonus if the Rovo agent works in production.
 - Let a judge see the main result within two minutes of installing.
-
-The category prizes are $15,000, $8,000 and $5,000. One entry can win one category prize and one bonus prize.
 
 ## Who it is for
 
@@ -146,18 +144,6 @@ Action inputs can only be text, numbers or true/false. Pass rainDates as comma-s
 - If some Jira updates fail, list which scenes were updated and which were not. Offer a retry.
 - Label sample issues rain-plan-sample. Never edit or delete issues that the app did not create or that have no scene data.
 
-## How the entry will be judged
-
-The five criteria count equally.
-
-| Criterion | What we show |
-| --- | --- |
-| Technological implementation | A tested constraint search that writes to real Jira issues, shared by the board and the agent |
-| Design | A readable stripboard, visible reasons and clear approval |
-| Potential impact | A specific user and a common production problem |
-| Innovation | A film scheduling board inside Jira. No similar entry appeared in one public search on December 22, and the official gallery was still hidden. |
-| Presentation | One short story from disruption to approved plan |
-
 ## Video outline (about 2.5 minutes)
 
 1. 0:00 to 0:15. The problem: the shoot starts Monday, and Thursday's park scenes are rained out. (Changed December 22 from "Wednesday night", because the plan moves those scenes to Monday and Tuesday.)
@@ -166,15 +152,6 @@ The five criteria count equally.
 4. 1:15 to 1:35. Approve, then open a Jira issue to show the new date.
 5. 1:35 to 2:05. Ask the Rovo agent about Maya being out Wednesday.
 6. 2:05 to 2:30. How it is built, who it helps, and the closing line.
-
-## Known risks
-
-| Risk | Response |
-| --- | --- |
-| No Forge experience and one day to build | Deploy the starter app first. Finish the board before the agent. |
-| Judges' test sites may not have Rovo | The board works without it, and the video shows the agent. A developer forum question about this had no reply when checked. |
-| The install link fails for judges | Test it on a second site before recording. |
-| Many film crews do not use Jira | Pitch to in-house and agency video teams, and do not claim wider demand without evidence. |
 
 ## Reference links
 

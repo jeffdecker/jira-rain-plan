@@ -22,14 +22,6 @@ APP_PLAN.md is the specification. CHECKLIST.md is the task list. CONTRACTS.md de
 - Do not list the app on the Marketplace before judging ends on February 3, 2027, and do not add a license to the manifest. Either one prevents sharing by installation link, which judges need. The code itself is open source under the MIT license (the LICENSE file), at the user's request. The user owns the code and any future Marketplace listing.
 - Rain Plan adds to Jira and does not replace parts of it. People create, name and date scenes as ordinary tickets, and the due date is the shoot day. The Rain Plan tab only moves scenes. (The user's decision, December 22.)
 
-## Ideas ruled out
-
-- Specs drifting from Jira tickets: at least six public Codegeist 2026 repositories already do this.
-- Release readiness gates: several of those same repositories also do this.
-- Product lot tracing and recalls: at least three public entries do this.
-- Do not pivot to any of these. If time runs short, cut features from Rain Plan.
-- All code must be original or properly licensed. Do not copy from other entries.
-
 ## Commands
 
 - forge whoami: confirm the logged-in account.
@@ -72,6 +64,7 @@ Because the documentation does not guarantee a confirmation, do not rely on the 
 
 ## Coding conventions
 
+- All code must be original or properly licensed.
 - Keep src/engine free of Forge imports so that it can be tested with plain Node.
 - Treat dates as YYYY-MM-DD text. Avoid time zone conversion, which can move a shoot day.
 - Use the route template from @forge/api for every Jira request, and check the response status.
@@ -85,10 +78,6 @@ Because the documentation does not guarantee a confirmation, do not rely on the 
 - Every row in the "Expected results" table passes as an automated test.
 - The approved dates are visible in Jira after a page refresh.
 - The Devpost text and video show only features that work in production.
-
-## If time runs short
-
-Cut in this order: stretch items, the agent's apply-plan action, the whole agent, then animation. Keep the sample loader, the board, the rain control, reasons for moves and Approve. By 2:15 PM the priority is a complete submission, even if the app is smaller than planned.
 
 ## Parallel work with agents
 
