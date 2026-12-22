@@ -7,6 +7,6 @@ import { readShoot } from './shoot.js';
  * @param {undefined} input nothing: the project says which shoot to read
  */
 export async function getSchedule(actor, input, deps = defaultDeps) {
-  const { schedule } = await readShoot(actor.projectId, createJira(deps), deps);
-  return { schedule };
+  const { schedule, missingIds } = await readShoot(actor.projectId, createJira(deps), deps);
+  return { schedule, missing: missingIds.length };
 }

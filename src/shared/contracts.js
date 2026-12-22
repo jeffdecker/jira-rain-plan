@@ -11,6 +11,8 @@ export const RESOLVERS = Object.freeze({
   loadSampleShoot: 'loadSampleShoot',
   simulateDisruption: 'simulateDisruption',
   applyPlan: 'applyPlan',
+  saveScene: 'saveScene',
+  removeMissingScenes: 'removeMissingScenes',
 });
 
 /** The rovo:agent in manifest.yml. The board needs both to open Rovo chat with our agent. */
@@ -60,6 +62,7 @@ export const ERRORS = Object.freeze({
  * @property {'DAY'|'NIGHT'} time
  * @property {number} minutes
  * @property {string} shootDate YYYY-MM-DD
+ * @property {true} [own] Only on scenes that the user added, which the sample shoot never touches
  */
 
 /**

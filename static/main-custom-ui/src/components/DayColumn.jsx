@@ -4,7 +4,7 @@ import { formatDay } from '../../../../src/shared/dates.js';
 import Strip from './Strip.jsx';
 
 /** One shoot day: its heading, planned minutes and strips. */
-export default function DayColumn({ column, rained, castOut }) {
+export default function DayColumn({ column, rained, castOut, onEdit }) {
   const { date, minutes, minutesBefore, scenes, left, unavailable, added } = column;
   const headingId = `day-${date}`;
   // Possible after Approve: an unscheduled scene keeps its old date in Jira, and its old
@@ -40,7 +40,7 @@ export default function DayColumn({ column, rained, castOut }) {
       {scenes.length > 0 ? (
         <ul className="day__strips">
           {scenes.map((scene) => (
-            <Strip key={scene.id} scene={scene} />
+            <Strip key={scene.id} scene={scene} onEdit={onEdit} />
           ))}
         </ul>
       ) : (

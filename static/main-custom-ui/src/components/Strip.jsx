@@ -1,9 +1,10 @@
 import React from 'react';
 import { formatDay } from '../../../../src/shared/dates.js';
+import { openIssue } from '../api/issue.js';
 import { reasonSentence, sceneType } from '../lib/plan.js';
 
 /** One scene. Its color follows its type, which is also printed as text. */
-export default function Strip({ scene }) {
+export default function Strip({ scene, onEdit }) {
   const { move } = scene;
   const type = `${scene.setting}-${scene.time}`.toLowerCase();
 
@@ -20,6 +21,16 @@ export default function Strip({ scene }) {
         {scene.cast.join(', ')}
       </p>
       <p className="strip__minutes">{scene.minutes} min</p>
+      <div className="strip__actions">
+        <button type="button" onClick={() => openIssue(scene.key)} aria-label={`Open scene ${scene.sceneNumber} in Jira, ${scene.key}`}>
+          {scene.key}
+        </button>
+        {onEdit && (
+          <button type="button" onClick={() => onEdit(scene)} aria-label={`Edit scene ${scene.sceneNumber}`}>
+            Edit
+          </button>
+        )}
+      </div>
       {move && (
         <div className="strip__move">
           <p className="strip__from">

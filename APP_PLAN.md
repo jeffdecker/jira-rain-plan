@@ -34,7 +34,8 @@ When a shoot day falls through, this person has to check every scene against cas
 | --- | --- |
 | Must have | Load sample shoot, stripboard, rain and cast-out controls, proposed plan with reasons, Approve and Discard |
 | Should have | Rovo agent with three actions, using the same scheduling engine |
-| Stretch | Edit scene details on any issue, rovo:mcp module, drag and drop |
+| Added December 22 | Extra week, add and edit scenes on the board, open a scene's Jira issue |
+| Stretch | Turn an existing issue into a scene, rovo:mcp module, drag and drop |
 | Not today | Live weather data, Confluence call sheets, Teamwork Graph, Marketplace listing, cost estimates |
 
 ## Technical design

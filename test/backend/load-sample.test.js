@@ -9,7 +9,7 @@ const FOURTEEN = Array.from({ length: 14 }, (_, i) => i + 1);
 
 test('an empty project has an empty schedule', async () => {
   const world = setup();
-  assert.deepEqual(await world.read(), { ok: true, schedule: { days: [], scenes: [], castUnavailable: [] } });
+  assert.deepEqual(await world.read(), { ok: true, missing: 0, schedule: { days: [], scenes: [], castUnavailable: [] } });
 });
 
 test('loading twice creates 14 issues in total', async () => {

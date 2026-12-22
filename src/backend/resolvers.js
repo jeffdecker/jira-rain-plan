@@ -1,5 +1,5 @@
 /**
- * Connects the four resolver names to the core functions.
+ * Connects the resolver names to the core functions.
  */
 import { ERRORS, RESOLVERS } from '../shared/contracts.js';
 import { applyPlan } from './apply.js';
@@ -7,6 +7,7 @@ import { defaultDeps } from './defaults.js';
 import { AppError, respond } from './errors.js';
 import { getSchedule } from './get-schedule.js';
 import { loadSampleShoot } from './load-sample.js';
+import { removeMissingScenes, saveScene } from './save-scene.js';
 import { simulateDisruption } from './simulate.js';
 
 const CORE = {
@@ -14,6 +15,8 @@ const CORE = {
   [RESOLVERS.loadSampleShoot]: loadSampleShoot,
   [RESOLVERS.simulateDisruption]: simulateDisruption,
   [RESOLVERS.applyPlan]: applyPlan,
+  [RESOLVERS.saveScene]: saveScene,
+  [RESOLVERS.removeMissingScenes]: removeMissingScenes,
 };
 
 /**

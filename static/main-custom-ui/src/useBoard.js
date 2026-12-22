@@ -27,6 +27,8 @@ function prune(disruption, schedule) {
 
 export function useBoard() {
   const [schedule, setSchedule] = useState(null);
+  // How many scenes of the shoot Jira did not return: deleted, or hidden from this user.
+  const [missing, setMissing] = useState(0);
   const [loadError, setLoadError] = useState('');
   const [disruption, setDisruption] = useState(NOTHING);
   // The latest answer to a simulation, remembered together with what was asked.
@@ -65,6 +67,7 @@ export function useBoard() {
         const response = await backend.getSchedule();
         if (response.ok) {
           setSchedule(response.schedule);
+          setMissing(response.missing);
           setNotice(null);
           // A new object, even with the same marks, makes the effect below plan again.
           setDisruption((current) => ({ ...prune(marksToPlan(current), response.schedule) }));
@@ -111,6 +114,7 @@ export function useBoard() {
         // If the user started something meanwhile, this answer may already be out of date.
         if (!stopped && response.ok && !running.current && runs.current === runsBefore) {
           const now = latest.current;
+          setMissing(response.missing);
           const update = backgroundUpdate({
             shown: now.schedule,
             latest: response.schedule,
@@ -204,6 +208,42 @@ export function useBoard() {
       setNotice((old) => ({ kind, planId, message, previous: old?.kind === 'partial' ? old : old?.previous }));
     });
 
+  /**
+   * Adds or changes a scene. Resolves with an error message for the form, or '' if it worked.
+   * An open proposal was made for the old scenes, so it is planned again.
+   */
+  const saveScene = async (scene, before) => {
+    let problem = 'Rain Plan is busy. Try again in a moment.';
+    await exclusive('scene', async () => {
+      const response = await backend.saveScene(scene, before);
+      problem = '';
+      if (!response.ok) {
+        problem =
+          response.error.code === backend.NO_ANSWER
+            ? 'We could not confirm that the scene was saved. Check the board before you try again.'
+            : response.error.message;
+        return;
+      }
+      setSchedule(response.schedule);
+      setDisruption((current) => ({ ...prune(current, response.schedule) }));
+      setNotice({ kind: 'success', message: before ? `Scene ${before.sceneNumber}, ${scene.title}, was updated in Jira.` : `${scene.title} was added to Jira as ${response.key}.` });
+    });
+    return problem;
+  };
+
+  const removeMissing = () =>
+    exclusive('scene', async () => {
+      const response = await backend.removeMissingScenes();
+      if (!response.ok) {
+        setNotice({ kind: 'error', message: response.error.message });
+        return;
+      }
+      setSchedule(response.schedule);
+      setMissing(0);
+      setDisruption((current) => ({ ...prune(current, response.schedule) }));
+      setNotice({ kind: 'success', message: `${count(response.removed, 'missing scene')} taken out of the shoot.` });
+    });
+
   const loadSample = (reset) =>
     exclusive('sample', async () => {
       setNotice(null);
@@ -225,8 +265,8 @@ export function useBoard() {
     });
 
   return {
-    schedule, loadError, disruption, plan, planError, planning, busy, notice,
-    reload, toggleRain, addCastOut, removeCastOut, setExtraWeek, discard, planAgain, approve, loadSample,
+    schedule, missing, loadError, disruption, plan, planError, planning, busy, notice,
+    reload, toggleRain, addCastOut, removeCastOut, setExtraWeek, discard, planAgain, approve, loadSample, saveScene, removeMissing,
     dismiss: () => {
       unfinished.current = NOTHING;
       setNotice(null);

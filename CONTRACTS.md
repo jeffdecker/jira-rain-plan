@@ -44,10 +44,12 @@ Call them with `invoke(RESOLVERS.name, payload)` from `@forge/bridge`. The backe
 
 | Resolver | Payload | Success response |
 | --- | --- | --- |
-| `getSchedule` | none | `{ ok: true, schedule }` |
+| `getSchedule` | none | `{ ok: true, schedule, missing }` |
 | `loadSampleShoot` | `{ reset?: boolean }` | `{ ok: true, schedule, created }` |
 | `simulateDisruption` | `{ rainDates, castOut, extraWeek?: boolean }` | `{ ok: true, plan }` |
 | `applyPlan` | `{ planId }` | `{ ok: true, schedule, updated, failed }` |
+| `saveScene` | `{ scene, before? }` | `{ ok: true, schedule, key }` |
+| `removeMissingScenes` | none | `{ ok: true, schedule, removed }` |
 
 Every expected failure returns `{ ok: false, error: { code, message } }`. `message` is ready to show to the user. The board must also handle `invoke` itself being rejected, for example by a timeout.
 
@@ -56,6 +58,8 @@ Every expected failure returns `{ ok: false, error: { code, message } }`. `messa
 - **`simulateDisruption`:** always send every disruption currently switched on, not just the latest one. It saves the plan but changes nothing in Jira.
 - **Extra week:** only when the user asks for it. With `extraWeek: true`, the current days are planned first (`src/engine/extra-week.js`). Only if a scene fits on none of them are the five weekdays after the last one opened, for that scene or for one that makes room for it. `plan.addedDays` lists the new days that the plan uses. They become shoot days when the plan is approved. Nobody's availability on them is known, so the board and the agent must say so.
 - **`applyPlan`:** the only resolver that applies a plan. `updated` and `failed` are lists of issue keys. If `failed` is not empty, the board offers a retry that calls `applyPlan` with the same `planId`.
+- **`saveScene`:** adds a scene as a new Jira issue, or changes the one given as `before`, which is the scene as the form showed it. An edit is refused if the scene changed meanwhile. The backend chooses the scene number. Added scenes carry `own: true` in their property, and loading or resetting the sample shoot never changes them.
+- **Missing scenes:** `missing` counts recorded scenes that Jira did not return, because they were deleted or are hidden from this user. No plan is made or applied while there are any. `removeMissingScenes` takes them out of the shoot, and only a project admin may do that.
 - **Staying up to date:** the board calls `getSchedule` every 5 seconds while its tab is visible, and shows what changed. It never swaps an open proposal: it says that the schedule changed and offers a reload.
 - **One week at a time:** the board shows one calendar week, with arrows to move between weeks. If a proposal moves scenes into a week that is not on screen, it says so.
 - **Discard:** happens only in the board. The saved plan expires by itself.

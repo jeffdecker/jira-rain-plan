@@ -40,4 +40,7 @@ export const getSchedule = () => call(RESOLVERS.getSchedule);
 export const loadSampleShoot = (reset) => call(RESOLVERS.loadSampleShoot, { reset });
 export const simulateDisruption = ({ rainDates, castOut, extraWeek }) =>
   call(RESOLVERS.simulateDisruption, { rainDates, castOut, extraWeek });
+/** Adds a scene, or changes one if "before" (the scene as the form showed it) is given. */
+export const saveScene = (scene, before) => call(RESOLVERS.saveScene, { scene, before });
+export const removeMissingScenes = () => call(RESOLVERS.removeMissingScenes);
 export const applyPlan = (planId) => call(RESOLVERS.applyPlan, { planId });

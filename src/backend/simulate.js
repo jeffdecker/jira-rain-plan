@@ -57,7 +57,7 @@ function readDisruption(input, schedule, extraWeek) {
 export async function simulateDisruption(actor, input, deps = defaultDeps) {
   const { schedule } = await readCompleteShoot(actor.projectId, createJira(deps), deps);
   if (schedule.scenes.length === 0) {
-    throw invalid('There are no scenes to reschedule yet. Load the sample shoot first.');
+    throw invalid('There are no scenes to reschedule yet. Add a scene or load the sample shoot first.');
   }
   const extraWeek = input?.extraWeek === true;
   const disruption = readDisruption(input, schedule, extraWeek);

@@ -117,7 +117,7 @@ const label = (scene) => ({ sceneNumber: scene.sceneNumber, title: scene.title, 
 function describeSchedule(projectKey, schedule) {
   return {
     projectKey,
-    ...(schedule.scenes.length === 0 && { message: 'This project has no scenes yet. Load the sample shoot on the Rain Plan page.' }),
+    ...(schedule.scenes.length === 0 && { message: 'This project has no scenes yet. Add scenes or load the sample shoot on the Rain Plan page.' }),
     cast: castOf(schedule),
     shootDays: schedule.days.map((date) => ({
       ...dated(date),
