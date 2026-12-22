@@ -7,7 +7,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ERRORS } from '../../../src/shared/contracts.js';
 import * as backend from './api/backend.js';
+import { backgroundUpdate } from './lib/live.js';
 import { castNames, count } from './lib/plan.js';
+
+/** How often to look for changes made elsewhere: by the Rovo agent, another person or in Jira. */
+const CHECK_EVERY_MS = 5000;
 
 const NOTHING = Object.freeze({ rainDates: [], castOut: [] });
 
@@ -39,9 +43,12 @@ export function useBoard() {
 
   // A ref changes immediately, unlike state, so a fast double click cannot start two runs.
   const running = useRef(false);
+  // Counts those runs, so that a background check can tell that one started after it did.
+  const runs = useRef(0);
   const exclusive = useCallback(async (label, task) => {
     if (running.current) return;
     running.current = true;
+    runs.current += 1;
     setBusy(label);
     try {
       await task();
@@ -89,6 +96,40 @@ export function useBoard() {
       stale = true;
     };
   }, [disruption]);
+
+  // Keep the board up to date without a page refresh. A failed check says nothing: the next
+  // one is seconds away, and any action the user takes reports its own errors.
+  const latest = useRef(null);
+  latest.current = { schedule, notice, disruption };
+  useEffect(() => {
+    let stopped = false;
+    let timer;
+    const check = async () => {
+      if (document.visibilityState === 'visible' && !running.current && latest.current.schedule) {
+        const runsBefore = runs.current;
+        const response = await backend.getSchedule();
+        // If the user started something meanwhile, this answer may already be out of date.
+        if (!stopped && response.ok && !running.current && runs.current === runsBefore) {
+          const now = latest.current;
+          const update = backgroundUpdate({
+            shown: now.schedule,
+            latest: response.schedule,
+            notice: now.notice,
+            proposing: hasDisruption(now.disruption),
+          });
+          if (update?.showSchedule) setSchedule(response.schedule);
+          if (update) setNotice(update.notice);
+        }
+      }
+      // Wait for each answer before timing the next check, so that slow ones never pile up.
+      if (!stopped) timer = setTimeout(check, CHECK_EVERY_MS);
+    };
+    timer = setTimeout(check, CHECK_EVERY_MS);
+    return () => {
+      stopped = true;
+      clearTimeout(timer);
+    };
+  }, []);
 
   const active = hasDisruption(disruption);
   const current = active && answer.for === disruption;
