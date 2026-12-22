@@ -38,6 +38,6 @@ async function call(name, payload) {
 
 export const getSchedule = () => call(RESOLVERS.getSchedule);
 export const loadSampleShoot = (reset) => call(RESOLVERS.loadSampleShoot, { reset });
-export const simulateDisruption = ({ rainDates, castOut }) =>
-  call(RESOLVERS.simulateDisruption, { rainDates, castOut });
+export const simulateDisruption = ({ rainDates, castOut, extraWeek }) =>
+  call(RESOLVERS.simulateDisruption, { rainDates, castOut, extraWeek });
 export const applyPlan = (planId) => call(RESOLVERS.applyPlan, { planId });

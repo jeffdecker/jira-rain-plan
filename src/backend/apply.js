@@ -48,13 +48,32 @@ async function setDueDate(jira, move) {
   if (!jira.isOutOfTime()) await jira.tryEditIssue(move.id, { fields: { duedate: move.toDate } });
 }
 
-/** The schedule as it will be once the given moves have been made. */
+/**
+ * The schedule as it will be once the given moves have been made. As in readShoot(), a day
+ * outside the shoot becomes a shoot day when a scene moves there.
+ */
 function withMoves(schedule, moves) {
   const dates = new Map(moves.map((move) => [move.id, move.toDate]));
   return {
     ...schedule,
+    days: [...new Set([...schedule.days, ...dates.values()])].sort(),
     scenes: schedule.scenes.map((scene) => ({ ...scene, shootDate: dates.get(scene.id) ?? scene.shootDate })),
   };
+}
+
+/**
+ * Days that a plan added are shoot days from now on, even if their scenes move away later.
+ *
+ * A failure here is not a failed approval: every scene is on its new day, and a day with
+ * scenes is always shown. The next approval, or the same one again, saves the days.
+ */
+async function keepAddedDays(projectId, record, days, deps) {
+  if (days.every((day) => record.days.includes(day))) return;
+  try {
+    await saveShootRecord(projectId, { ...record, days }, deps);
+  } catch {
+    console.warn('Could not save the added shoot days');
+  }
 }
 
 /**
@@ -87,6 +106,7 @@ async function apply(actor, planId, jira, deps) {
   // which is what makes a retry, or a second Approve, safe.
   const pending = saved.moves.filter((move) => scenes.get(move.id).shootDate !== move.toDate);
   if (pending.length === 0) {
+    await keepAddedDays(actor.projectId, record, schedule.days, deps);
     return { schedule, updated: saved.moves.map((move) => scenes.get(move.id).key), failed: [] };
   }
 
@@ -131,6 +151,7 @@ async function apply(actor, planId, jira, deps) {
   // It is calculated from what we wrote, never from a fresh read: that would also accept
   // somebody else's edit.
   const applied = withMoves(schedule, pending.filter((move) => written.has(move.id)));
+  await keepAddedDays(actor.projectId, { ...record, days: schedule.days }, applied.days, deps);
   try {
     await deps.kvs.set(
       storageKeys.plan(planId),

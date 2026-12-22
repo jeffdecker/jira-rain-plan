@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { planReschedule } from '../../src/engine/index.js';
 import { storageKeys } from '../../src/shared/contracts.js';
 import { DAYS, failSceneWrites, PROJECT, reply, setup, USER } from './fakes.js';
 
@@ -278,4 +279,81 @@ test('an issue error from bulkfetch stops planning', async () => {
   };
 
   assert.equal((await world.simulate()).error.code, 'JIRA_ERROR');
+});
+
+/** Maya out on every day, planned with the real engine. */
+async function juryDuty(extraWeek = true) {
+  const world = setup();
+  world.deps.engine = planReschedule;
+  await world.load();
+  world.jira.calls.length = 0;
+  const response = await world.simulate({ castOut: DAYS.map((date) => ({ name: 'Maya', date })), extraWeek });
+  return { world, plan: response.plan };
+}
+
+test('an extra week is only used when asked for, and becomes part of the shoot on approval', async () => {
+  const without = await juryDuty(false);
+  assert.equal(without.plan.unscheduled.length, 8);
+  assert.deepEqual([without.plan.extraWeek, without.plan.addedDays], [false, []]);
+
+  const { world, plan } = await juryDuty();
+  assert.equal(plan.moves.length, 8);
+  assert.equal(plan.addedDays.length, 2);
+  assert.deepEqual((await world.read()).schedule.days, DAYS, 'proposing adds no days');
+
+  const applied = await world.apply(plan.planId);
+  assert.deepEqual(applied.failed, []);
+  assert.deepEqual(applied.schedule.days, [...DAYS, ...plan.addedDays]);
+  assert.deepEqual((await world.read()).schedule, applied.schedule);
+});
+
+test('a retry works after only part of an extra week was saved', async () => {
+  const { world, plan } = await juryDuty();
+  world.jira.intercept = failSceneWrites(world.jira, 500, [10, 11]);
+  const first = await world.apply(plan.planId);
+  assert.equal(first.failed.length, 2);
+
+  world.jira.intercept = null;
+  const retry = await world.apply(plan.planId);
+  assert.equal(retry.ok, true);
+  assert.deepEqual(retry.failed, []);
+  assert.deepEqual(retry.schedule.days, [...DAYS, ...plan.addedDays]);
+});
+
+test('a reset removes the extra days', async () => {
+  const { world, plan } = await juryDuty();
+  await world.apply(plan.planId);
+  assert.deepEqual((await world.load({ reset: true })).schedule.days, DAYS);
+});
+
+test('dates in the extra week are refused unless it is allowed', async () => {
+  const { world } = await juryDuty();
+  const castOut = [{ name: 'Maya', date: '2027-01-04' }];
+  assert.equal((await world.simulate({ castOut })).error?.code, 'INVALID_INPUT');
+  assert.equal((await world.simulate({ castOut, extraWeek: true })).ok, true);
+});
+
+test('an added day stays a shoot day after its scenes are moved away in Jira', async () => {
+  const { world, plan } = await juryDuty();
+  await world.apply(plan.planId);
+  for (const move of plan.moves) world.jira.scene(move.sceneNumber).property.shootDate = DAYS[0];
+  assert.deepEqual((await world.read()).schedule.days, [...DAYS, ...plan.addedDays]);
+});
+
+test('added days that could not be saved are saved when the plan is approved again', async () => {
+  const { world, plan } = await juryDuty();
+  const save = world.kvs.set;
+  world.deps.kvs = {
+    ...world.kvs,
+    set: async (key, value, options) => {
+      if (key.startsWith('shoot:') && value.days.length > DAYS.length) throw new Error('storage is down');
+      return save(key, value, options);
+    },
+  };
+  assert.deepEqual((await world.apply(plan.planId)).failed, []);
+  assert.deepEqual(world.record().days, DAYS);
+
+  world.deps.kvs = world.kvs;
+  assert.deepEqual((await world.apply(plan.planId)).failed, []);
+  assert.deepEqual(world.record().days, [...DAYS, ...plan.addedDays]);
 });

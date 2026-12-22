@@ -105,5 +105,7 @@ export const ERRORS = Object.freeze({
 
 /**
  * What the backend stores and returns: the engine's answer plus what Approve needs.
- * @typedef {PlanResult & {planId: string, disruption: Disruption}} Plan
+ * extraWeek says whether the user allowed an extra week, and addedDays lists the new shoot
+ * days that the plan uses. They are not shoot days until the plan is approved.
+ * @typedef {PlanResult & {planId: string, disruption: Disruption, extraWeek: boolean, addedDays: string[]}} Plan
  */

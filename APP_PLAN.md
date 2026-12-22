@@ -82,7 +82,7 @@ A plan is valid only if it meets all of these:
 - No exterior scene is scheduled on a rained-out day.
 - Every cast member in a scene is available that day.
 - Each day has at most 600 planned minutes.
-- Scenes stay within the existing shoot days.
+- Scenes stay within the existing shoot days, unless the user asks for an extra week. Then, if a scene fits on no existing day, the next five weekdays can be used for it, or for a scene that makes room for it. (Added December 22 after the user tested a cast member with jury duty all week.)
 
 Among valid plans, choose in this order:
 

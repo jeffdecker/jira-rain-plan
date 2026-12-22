@@ -2,15 +2,18 @@ import React, { useState } from 'react';
 import { formatDay } from '../../../../src/shared/dates.js';
 import { castNames } from '../lib/plan.js';
 
+/** The choice that marks someone out on every shoot day, for example for jury duty. */
+const EVERY_DAY = 'every-day';
+
 /** Where the producer says what went wrong. Several marks can be on at once. */
-export default function DisruptionControls({ schedule, disruption, disabled, onToggleRain, onAddCastOut, onRemoveCastOut, onClear }) {
+export default function DisruptionControls({ schedule, disruption, disabled, onToggleRain, onAddCastOut, onRemoveCastOut, onRemoveExtraWeek, onClear }) {
   const names = castNames(schedule.scenes);
   const [name, setName] = useState('');
   const [date, setDate] = useState('');
 
   // Ignore a remembered choice that no longer exists, for example after a reset.
   const chosenName = names.includes(name) ? name : '';
-  const chosenDate = schedule.days.includes(date) ? date : '';
+  const chosenDate = date === EVERY_DAY || schedule.days.includes(date) ? date : '';
 
   const marks = [
     ...disruption.rainDates.map((d) => ({ key: `rain-${d}`, label: `Rain on ${formatDay(d)}`, remove: () => onToggleRain(d) })),
@@ -19,12 +22,13 @@ export default function DisruptionControls({ schedule, disruption, disabled, onT
       label: `${c.name} out on ${formatDay(c.date)}`,
       remove: () => onRemoveCastOut(c.name, c.date),
     })),
+    ...(disruption.extraWeek ? [{ key: 'extra-week', label: 'Extra week allowed', remove: onRemoveExtraWeek }] : []),
   ];
 
   const submit = (event) => {
     event.preventDefault();
     if (!chosenName || !chosenDate) return;
-    onAddCastOut(chosenName, chosenDate);
+    onAddCastOut(chosenName, chosenDate === EVERY_DAY ? schedule.days : [chosenDate]);
     setName('');
     setDate('');
   };
@@ -69,6 +73,7 @@ export default function DisruptionControls({ schedule, disruption, disabled, onT
                     {formatDay(d)}
                   </option>
                 ))}
+                <option value={EVERY_DAY}>Every shoot day</option>
               </select>
             </label>
             <button type="submit" className="button" disabled={!chosenName || !chosenDate}>

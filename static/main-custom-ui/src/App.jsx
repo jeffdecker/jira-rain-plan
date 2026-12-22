@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { formatDay } from '../../../src/shared/dates.js';
 import AskAgent from './components/AskAgent.jsx';
 import DayColumn from './components/DayColumn.jsx';
@@ -6,7 +6,8 @@ import DisruptionControls from './components/DisruptionControls.jsx';
 import Notice from './components/Notice.jsx';
 import ProposalPanel from './components/ProposalPanel.jsx';
 import ResetSample from './components/ResetSample.jsx';
-import { buildColumns, count } from './lib/plan.js';
+import WeekNav from './components/WeekNav.jsx';
+import { buildColumns, count, groupByWeek } from './lib/plan.js';
 import { useBoard } from './useBoard.js';
 
 const LEGEND = [
@@ -19,6 +20,8 @@ const LEGEND = [
 /** The Rain Plan page: the week as a stripboard, the disruption and the proposed plan. */
 export default function App() {
   const board = useBoard();
+  // The Monday of the week on screen. Kept as a date, so that it survives weeks coming and going.
+  const [monday, setMonday] = useState('');
   const { schedule, loadError, disruption, plan, planError, planning, busy, notice } = board;
 
   const loadFailed = loadError && (
@@ -47,7 +50,9 @@ export default function App() {
   }
 
   const hasScenes = schedule.scenes.length > 0;
-  const columns = buildColumns(schedule, plan);
+  const weeks = groupByWeek(buildColumns(schedule, plan));
+  // Back to the first week if the chosen one is gone, for example after Discard or a reset.
+  const weekIndex = Math.max(0, weeks.findIndex((week) => week.monday === monday));
   const proposed = Boolean(plan?.moves.length || plan?.unscheduled.length);
 
   return (
@@ -102,6 +107,7 @@ export default function App() {
             onToggleRain={board.toggleRain}
             onAddCastOut={board.addCastOut}
             onRemoveCastOut={board.removeCastOut}
+            onRemoveExtraWeek={() => board.setExtraWeek(false)}
             onClear={board.discard}
           />
 
@@ -126,10 +132,22 @@ export default function App() {
               </div>
             </div>
           )}
-          {plan && <ProposalPanel schedule={schedule} plan={plan} busy={busy} onApprove={board.approve} onDiscard={board.discard} />}
+          {plan && (
+            <ProposalPanel
+              schedule={schedule}
+              plan={plan}
+              busy={busy}
+              onApprove={board.approve}
+              onDiscard={board.discard}
+              onAddWeek={() => board.setExtraWeek(true)}
+            />
+          )}
 
           <div className="board-head">
-            <h2>{proposed ? 'Proposed schedule (not saved)' : 'Current schedule'}</h2>
+            <div className="row">
+              <h2>{proposed ? 'Proposed schedule (not saved)' : 'Current schedule'}</h2>
+              <WeekNav weeks={weeks} index={weekIndex} onChange={setMonday} />
+            </div>
             <ul className="legend" aria-label="Strip colors">
               {LEGEND.map(([type, code, words]) => (
                 <li key={type}>
@@ -140,7 +158,7 @@ export default function App() {
             </ul>
           </div>
           <div className={`board${proposed ? ' board--proposed' : ''}`}>
-            {columns.map((column) => (
+            {weeks[weekIndex].columns.map((column) => (
               <DayColumn
                 key={column.date}
                 column={column}

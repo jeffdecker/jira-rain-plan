@@ -17,6 +17,7 @@ import { getSchedule } from './backend/get-schedule.js';
 import { createJira, withDeadline } from './backend/jira.js';
 import { findProject } from './backend/project.js';
 import { simulateDisruption } from './backend/simulate.js';
+import { extraWeekDays } from './engine/extra-week.js';
 import { ERRORS } from './shared/contracts.js';
 import { formatDay, isValidDate } from './shared/dates.js';
 
@@ -86,6 +87,9 @@ function parseCastOut(value) {
   });
 }
 
+/** A yes or no input. A model may send it as text. Anything unclear counts as no. */
+const parseYes = (value) => value === true || (typeof value === 'string' && value.trim().toLowerCase() === 'true');
+
 /**
  * Lets "maya" mean "Maya". An exact name always wins. A name that fits two people is refused
  * rather than guessed, and one that fits nobody is left for the backend to refuse.
@@ -127,6 +131,8 @@ function describeSchedule(projectKey, schedule) {
           minutes: scene.minutes,
         })),
     })),
+    // Only for working out dates. These are not shoot days.
+    extraWeekWouldAdd: extraWeekDays(schedule).map(dated),
     alreadyUnavailable: schedule.castUnavailable.map(({ name, date }) => ({ name, ...dated(date) })),
   };
 }
@@ -138,12 +144,13 @@ function describeSchedule(projectKey, schedule) {
  */
 function summarize(moves, schedule) {
   const scenes = new Map(schedule.scenes.map((scene) => [scene.id, scene]));
-  return moves
-    .map(({ id, fromDate, toDate }) => {
-      const { sceneNumber, title } = scenes.get(id);
-      return `Scene ${sceneNumber} (${title}): ${formatDay(fromDate)} to ${formatDay(toDate)}`;
-    })
-    .join('; ');
+  const lines = moves.map(({ id, fromDate, toDate }) => {
+    const { sceneNumber, title } = scenes.get(id);
+    return `Scene ${sceneNumber} (${title}): ${formatDay(fromDate)} to ${formatDay(toDate)}`;
+  });
+  const newDays = [...new Set(moves.map((move) => move.toDate))].filter((day) => !schedule.days.includes(day)).sort();
+  if (newDays.length > 0) lines.push(`New shoot days: ${newDays.map(formatDay).join(', ')}`);
+  return lines.join('; ');
 }
 
 /** Compares letters and digits only, since a model may change quotes, spaces or dashes. */
@@ -183,9 +190,20 @@ function describePlan(projectKey, plan, schedule) {
       castOut: plan.disruption.castOut.map(({ name, date }) => ({ name, ...dated(date) })),
     },
     moves,
+    ...(plan.addedDays.length > 0 && {
+      newShootDays: plan.addedDays.map(dated),
+      newShootDaysNote:
+        'These days are added to the shoot if the plan is applied. Rain Plan does not know who is available on them, ' +
+        'so tell the user to check with the cast.',
+    }),
+    ...(plan.extraWeek && plan.addedDays.length === 0 && {
+      extraWeekNote: unscheduled.length > 0 ? 'An extra week does not help.' : 'The extra week is not needed, so no days are added.',
+    }),
     unscheduled,
     ...(unscheduled.length > 0 && {
-      unscheduledNote: 'These scenes fit on no shoot day. They keep their old date in Jira and still need a decision.',
+      unscheduledNote:
+        'These scenes fit on no shoot day. They keep their old date in Jira and still need a decision.' +
+        (plan.extraWeek ? '' : ' Ask the user whether to add an extra week to the shoot. If they agree, plan again with extraWeek true.'),
     }),
   };
 }
@@ -227,6 +245,7 @@ export function createActions(deps = defaultDeps) {
         // Read the inputs first: there is no point calling Jira for text that does not parse.
         const rainDates = parseRainDates(payload?.rainDates);
         const castOut = parseCastOut(payload?.castOut);
+        const extraWeek = parseYes(payload?.extraWeek);
         if (rainDates.length === 0 && castOut.length === 0) {
           throw invalid('Give at least one disruption: rainDates, castOut or both. Ask the user if it is unclear.');
         }
@@ -235,15 +254,17 @@ export function createActions(deps = defaultDeps) {
         const actor = await actorFor(payload, context, shared);
         const { schedule } = await getSchedule(actor, undefined, shared);
         const cast = castOf(schedule);
-        const input = { rainDates, castOut: spellAsInShoot(castOut, cast) };
+        const input = { rainDates, castOut: spellAsInShoot(castOut, cast), extraWeek };
         let plan;
         try {
           ({ plan } = await simulateDisruption(actor, input, shared));
         } catch (error) {
           // Tell the agent what would have been accepted, so that it can correct itself.
           if (error.code !== ERRORS.INVALID_INPUT || cast.length === 0) throw error;
+          const days = extraWeek ? [...schedule.days, ...extraWeekDays(schedule)] : schedule.days;
           throw invalid(
-            `${error.message} The shoot days are ${schedule.days.map((d) => `${formatDay(d)} (${d})`).join(', ')}. ` +
+            `${error.message} The ${extraWeek ? 'days, with the extra week,' : 'shoot days'} are ` +
+              `${days.map((d) => `${formatDay(d)} (${d})`).join(', ')}. ` +
               `The cast is ${cast.join(', ')}.`,
           );
         }

@@ -20,9 +20,11 @@ const MAX_SEARCH_STEPS = 3_000_000;
  *
  * @param {import('../shared/contracts.js').Schedule} schedule
  * @param {import('../shared/contracts.js').Disruption} disruption
+ * @param {import('../shared/contracts.js').Scene[]} [scenesBefore] Where the scenes were before
+ *   any planning, if this is a second step. It decides which days were already over the limit.
  * @returns {import('../shared/contracts.js').PlanResult}
  */
-export function planReschedule(schedule, disruption) {
+export function planReschedule(schedule, disruption, scenesBefore = schedule.scenes) {
   // Sorted copies: the caller's arrays stay as they are, and their order cannot affect the plan.
   const days = [...new Set(schedule.days)].sort();
   const scenes = [...schedule.scenes].sort(bySceneNumberThenId);
@@ -33,7 +35,7 @@ export function planReschedule(schedule, disruption) {
 
   // CONTRACTS.md: a day that was over the limit before the disruption takes no more scenes.
   const wasOverLimit = days.map((day) =>
-    totalMinutes(scenes.filter((s) => s.shootDate === day)) > MAX_MINUTES_PER_DAY);
+    totalMinutes(scenesBefore.filter((s) => s.shootDate === day)) > MAX_MINUTES_PER_DAY);
 
   // The time left on each day once its blocked scenes are taken off it.
   const room = days.map((day, d) => {
