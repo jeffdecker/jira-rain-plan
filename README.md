@@ -12,7 +12,7 @@ You need to be an admin of a Jira Cloud site. Jira now calls projects "spaces" o
 2. **Open the board.** Go to any Jira space where you can create issues, preferably an empty test space, and select the **Rain Plan** tab.
 3. **Load the sample.** Select **Load sample shoot**. This adds 14 fictional scenes to the space as Jira issues, scheduled Monday to Friday of the coming week.
 4. **Make it rain.** Under "What went wrong?", select Thursday. Two outdoor scenes in the park can no longer shoot, and the board proposes new days for both, with reasons.
-5. **Approve.** Select **Approve**, then select an issue key on a scene to open it in Jira. Its due date is the new shoot day. **Discard** would have changed nothing.
+5. **Approve.** Select **Approve**, then select an issue key on a scene to open it in Jira. Its due date is the new shoot day, and a comment says why the scene moved. **Discard** would have changed nothing.
 6. **Ask the agent.** If your site has Rovo, select **Ask the Rain Plan agent** and ask "What if Maya is out Wednesday?". You get the plan that the board would give. If you tell the agent to apply it, Rovo first shows a card that lists every move.
 
 To start again, select **Reset sample shoot**.
@@ -53,7 +53,7 @@ Rain Plan runs entirely on Atlassian Forge. It makes no calls to outside service
 | Permission | Why |
 | --- | --- |
 | `read:jira-work` | Read the scenes |
-| `write:jira-work` | Create the sample scenes, and save scene details and approved shoot days |
+| `write:jira-work` | Create the sample scenes, save scene details and approved shoot days, and comment on scenes that moved |
 | `storage:app` | Remember which issues belong to the shoot, and proposed plans |
 
 ## For developers

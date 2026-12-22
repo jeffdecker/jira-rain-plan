@@ -29,6 +29,13 @@ export function withDeadline(deps) {
   return { ...deps, deadline: deps.now() + TIME_BUDGET_MS };
 }
 
+/** Jira's document format for one paragraph. The text is never read as markup or a mention. */
+const plainTextDocument = (text) => ({
+  type: 'doc',
+  version: 1,
+  content: [{ type: 'paragraph', content: [{ type: 'text', text }] }],
+});
+
 /** The time budget starts when this is created, unless deps already carry a deadline. */
 export function createJira({ requestJira, now, sleep, deadline = now() + TIME_BUDGET_MS }) {
 
@@ -175,12 +182,19 @@ export function createJira({ requestJira, now, sleep, deadline = now() + TIME_BU
      * Moves a scene to value.shootDate: the due date and the scene property change in one
      * request, so both are saved or neither is. Some projects have no due date. There, the
      * date in the property is the only one.
+     *
+     * The same request adds the comment, so a retry cannot add it twice. Not everyone may
+     * comment, and an issue can be full of comments (413). The move matters more, so a
+     * refused request is tried again without the comment.
      */
-    async moveScene(issueId, value, hasDueDate) {
-      const response = await send(route`/rest/api/3/issue/${issueId}`, {
-        method: 'PUT',
-        body: { fields: { duedate: value.shootDate }, properties: [{ key: SCENE_PROPERTY_KEY, value }] },
-      });
+    async moveScene(issueId, value, { hasDueDate, comment }) {
+      const edit = (extra) =>
+        send(route`/rest/api/3/issue/${issueId}`, {
+          method: 'PUT',
+          body: { fields: { duedate: value.shootDate }, properties: [{ key: SCENE_PROPERTY_KEY, value }], ...extra },
+        });
+      let response = await edit({ update: { comment: [{ add: { body: plainTextDocument(comment) } }] } });
+      if ([400, 403, 413].includes(response.status)) response = await edit();
       if (response.ok) return;
       if (response.status === 400 && !hasDueDate) {
         await this.setSceneProperty(issueId, value);

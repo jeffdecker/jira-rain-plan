@@ -77,6 +77,7 @@ Already finished: the idea, and a 1500 x 1000 thumbnail (rain-plan-thumbnail.png
 - [x] Claude Code: Let the shoot be extended by a week when scenes fit on no current day, for example for jury duty.
 - [x] Claude Code: Show one week at a time on the board, with arrows to move between weeks.
 - [x] Claude Code (Stretch): Let users add or edit scene details on their own Jira issues.
+- [x] Claude Code: Record on each moved ticket why it moved, as a Jira comment. Production gets it with your approval.
 - [ ] Claude Code (Stretch, after the hackathon): A Scene issue type with real Jira fields.
 - [ ] Claude Code (Stretch): Expose the read-only actions through a rovo:mcp module.
 

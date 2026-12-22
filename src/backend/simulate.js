@@ -75,7 +75,7 @@ export async function simulateDisruption(actor, input, deps = defaultDeps) {
       createdAt: deps.now(),
       baseSchedule: schedule,
       fingerprint: fingerprintSchedule(schedule),
-      moves: result.moves.map(({ id, fromDate, toDate }) => ({ id, fromDate, toDate })),
+      moves: result.moves.map(({ id, fromDate, toDate, reasonText }) => ({ id, fromDate, toDate, reasonText })),
     },
     { ttl: { unit: 'DAYS', value: 1 } },
   );

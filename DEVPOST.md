@@ -28,7 +28,7 @@ Rain Plan adds a stripboard, the film industry's traditional scheduling board, t
 
 - **Mark what went wrong:** a rained-out day, or a cast member who is out.
 - **See a plan with reasons:** which scenes can't shoot, where each one moves, and why.
-- **Approve or discard:** Jira changes only after you approve. If the schedule changed in the meantime, the old plan is refused.
+- **Approve or discard:** Jira changes only after you approve. Each moved ticket gets a comment with the reason, so the team can look it up later. If the schedule changed in the meantime, the old plan is refused.
 - **Add a week:** if some scenes fit nowhere, the plan can use the next five weekdays.
 - **Ask the Rovo agent:** "What if Maya is out Wednesday?" gets the same plan that the board would give.
 
@@ -100,7 +100,7 @@ You need to be an admin of a Jira Cloud site. Use an empty Jira space (project).
 2. Open the space and select the **Rain Plan** tab.
 3. Select **Load sample shoot**. It creates 14 fictional scenes as Jira issues, dated Monday to Friday of the coming week.
 4. Under "Rained out", select Thursday. Two outdoor scenes, Park run and Bench talk, get new days with reasons.
-5. Select **Approve**. Then select the issue key on Park run to see its new due date in Jira.
+5. Select **Approve**. Then select the issue key on Park run to see its new due date in Jira, and a comment that says why it moved.
 6. If your site has Rovo, select **Ask the Rain Plan agent** on the board and ask "What if Maya is out Wednesday?". Do not use Jira's own "Ask Rovo" button, which opens Atlassian's general assistant.
 7. Select **Reset sample shoot** to start again.
 
