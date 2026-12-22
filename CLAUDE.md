@@ -1,0 +1,125 @@
+# Rain Plan: context for Claude Code
+
+Rain Plan is a Forge app for Jira that reschedules a video shoot after rain or a cast absence. It is a Codegeist 2026 entry due Tuesday, December 22, 2026 at 3:00 PM ET. Aim to submit by 2:40 PM.
+
+APP_PLAN.md is the specification. CHECKLIST.md is the task list. CONTRACTS.md defines the interfaces between the parallel tracks. If they conflict with current Atlassian documentation, follow the documentation and tell the user what changed.
+
+## Working with the user
+
+- The user knows Jira well but has not used Forge before. Explain Forge steps in plain language and give exact commands.
+- The user handles logins, tokens, browser approvals, video recording and the final submission. Stop and ask when one of these is needed.
+- Never ask for a token in chat. Never print one, write one to a file or commit one.
+- Tick items in CHECKLIST.md as they finish, and add a dated line to the progress log at the end of this file after each phase.
+- Report failures plainly. Do not describe something as working until it has been run on the demo site.
+
+## Decisions already made
+
+- Category: Apps for Specialized Industries. Bonus: Best Agents, only if the agent works in production.
+- The board comes first. The agent is second, and everything else is a stretch goal.
+- Use one scheduling engine for the board and the agent, so that they cannot give different answers.
+- The app makes no external network calls and no Forge LLM calls.
+- Only an explicit approval writes to Jira.
+- Do not list the app on the Marketplace today and do not add a license to the manifest. Either one prevents sharing by installation link, which judges need.
+
+## Ideas ruled out
+
+- Specs drifting from Jira tickets: at least six public Codegeist 2026 repositories already do this.
+- Release readiness gates: several of those same repositories also do this.
+- Product lot tracing and recalls: at least three public entries do this.
+- Do not pivot to any of these. If time runs short, cut features from Rain Plan.
+- All code must be original or properly licensed. Do not copy from other entries.
+
+## Commands
+
+- forge whoami: confirm the logged-in account.
+- forge lint: check the manifest. Run it after every manifest change.
+- forge deploy: deploy to the development environment.
+- forge install --demo-site: install on the demo site.
+- forge install --upgrade: needed after scopes change.
+- forge tunnel: run local code against the demo site, with live logs.
+- forge logs: read logs from the deployed app.
+- forge deploy -e production: deploy the version that judges install.
+- Build the Custom UI frontend before every deploy. Forge uploads the built folder and does not build it.
+
+## Forge facts checked on December 22, 2026
+
+- Node must be 24.22.1 or later on version 24, or 22.23.4 or later on version 22.
+- Tokens must be created with "Create API token with scopes", with Forge selected as the app.
+- On Linux, forge login saves credentials under ~/.local/share/Atlassian/Forge. If it cannot save them, the user can set FORGE_EMAIL and FORGE_API_TOKEN in the shell instead.
+- "Unable to get local issuer certificate" usually means that a VPN or company network is intercepting traffic.
+- jira:projectPage needs key and title. UI Kit needs render: native. For Custom UI, set resource and leave render out. That last point is inferred from the property table.
+- Custom UI gets the project ID and key from getContext, under extension.project. Subpages work only in Custom UI.
+- Inline styles in Custom UI need unsafe-inline under permissions.content.styles.
+- The manifest key for actions is action, not rovo:action. Required properties are key, name, function, actionVerb, description and inputs.
+- Action inputs can be string, integer, number or boolean. Lists and objects are not supported.
+- Valid actionVerb values are GET, CREATE, UPDATE, DELETE and TRIGGER. An action result can be at most 1 MB.
+- Read the user's accountId from the function context, never from action inputs.
+- A rovo:agent needs key, name and prompt. Its name can be at most 30 characters. It lists action keys under actions.
+- An app can have one rovo:mcp module. It is a Preview feature that lists action keys under tools.
+- Installation links work only for the production environment. Generating a new link permanently disables the old one, so create it once.
+
+## Not yet verified
+
+- That storage:app and the @forge/kvs package are the right choices for saved plans.
+- That a team-managed project lets the app set the due date.
+- That the demo site includes Rovo chat. Another entrant reported that it does, and that the ordinary free developer site does not.
+- That judges' test sites include Rovo.
+- That Rovo asks the user to confirm before it runs an UPDATE action. The action documentation does not say so.
+
+## Agent approval
+
+Because confirmation is not guaranteed, do not rely on the agent prompt alone to protect Jira data. Test what happens when a user asks "What if Maya is out Wednesday?" and says nothing about applying the plan. If the agent ever applies a plan without a clear yes, remove apply-plan from the agent and have it direct the user to Approve on the board. The agent would still qualify with its two read-only actions.
+
+## Coding conventions
+
+- Keep src/engine free of Forge imports so that it can be tested with plain Node.
+- Treat dates as YYYY-MM-DD text. Avoid time zone conversion, which can move a shoot day.
+- Use the route template from @forge/api for every Jira request, and check the response status.
+- Call Jira as the current user in the board and the actions.
+- Use clear on-screen labels: shoot day, scene, cast, Approve, Discard. Do not show issue property names or error codes to users.
+- Commit after each working step so that there is always a version to return to.
+
+## Done means
+
+- A person with no context can install from the link, load the sample shoot and approve a rain plan by following README.md.
+- Every row in the "Expected results" table passes as an automated test.
+- The approved dates are visible in Jira after a page refresh.
+- The Devpost text and video show only features that work in production.
+
+## If time runs short
+
+Cut in this order: stretch items, the agent's apply-plan action, the whole agent, then animation. Keep the sample loader, the board, the rain control, reasons for moves and Approve. By 2:15 PM the priority is a complete submission, even if the app is smaller than planned.
+
+## Parallel work with agents
+
+Phases 3 and 4 run as parallel tracks. Each track is built by its own agent on its own branch and merged by pull request. For these two phases this replaces the checklist rule to work through the phases in order. The priorities do not change: the board comes first and the agent second.
+
+The orchestrator is the main Claude Code session, on Opus at high effort. It:
+
+- Writes the shared contracts before any agent starts: the engine's function signature, the scene and plan shapes, the resolver names, and the manifest with the jira:projectPage module and its functions.
+- Copies the App plan, Checklist and CLAUDE.md tabs into the repo as APP_PLAN.md, CHECKLIST.md and CLAUDE.md, and replaces the template's AGENTS.md, which says to use UI Kit only.
+- Makes the first commit, pushes main and deploys the starter app before starting the tracks.
+- Reviews each pull request against the plan, runs the tests and forge lint, then merges it.
+- Is the only session that deploys, installs or tests on the demo site, because there is one development environment.
+- Wires the tracks together once they have merged.
+
+Tracks, at most three at once:
+
+- Track A, engine (Opus, high effort): Phase 3. src/engine, the branch-and-bound search, the 14-scene fixture and a test for every row of the Expected results table. Depends on nothing.
+- Track B, board UI (Sonnet, medium effort): the Custom UI stripboard, the disruption controls, the proposed plan with moves highlighted and reasons, Approve and Discard, and the empty, loading and error states. Uses mock data until tracks A and C have merged.
+- Track C, Jira backend (Sonnet, high effort): resolvers for Load sample shoot without duplicates, reading scenes, saving plans to storage, and Approve with the fingerprint check.
+
+Rules for every track agent:
+
+- Work only in your own worktree and branch, and open one pull request to main.
+- Do not edit manifest.yml. Ask the orchestrator for any module or scope change.
+- Do not run forge deploy, forge install or forge tunnel.
+- Run the tests before opening the pull request, and list in it anything left undone.
+
+Held back: the Rovo agent (Phase 5) starts after the 11:30 AM decision, as a fourth track on Sonnet at medium effort, once the engine has merged. README.md and the Devpost text are written last, so that they describe only what works.
+
+## Progress log
+
+- 8:20 AM: Plan, checklist and thumbnail finished. No code written yet.
+- 8:40 AM: Node 24.24.0 and Forge CLI 16.2.0 installed. Logged in to Forge, created the app with forge create and moved it into the root of jira-rain-plan; forge lint finds no issues. Agreed to run Phases 3 and 4 as parallel agent tracks (see Parallel work with agents). Nothing committed yet.
+- 9:07 AM: Added the spec files and CONTRACTS.md, replaced AGENTS.md, and replaced the template's admin page and issue panel with a jira:projectPage starter. Also added the shared constants, date helpers, schedule fingerprint and Coffee Run sample data, with tests. Kept the nodejs26.x runtime that forge create chose, because Atlassian now recommends it over Node 24.

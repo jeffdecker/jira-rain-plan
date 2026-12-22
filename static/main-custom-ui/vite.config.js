@@ -1,18 +1,13 @@
-import { defineConfig } from "vite";
-import react from "@vitejs/plugin-react";
-import { resolve } from "path";
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
 
 export default defineConfig({
   plugins: [react()],
-  base: "./",
+  // Forge serves the app from a path it chooses, so asset links must be relative.
+  base: './',
   build: {
-    outDir: "build",
+    // manifest.yml points at this folder.
+    outDir: 'build',
     emptyOutDir: true,
-    rolldownOptions: {
-      input: {
-        "entry": resolve(__dirname, "jira-admin-page.html"),
-        "entry-2": resolve(__dirname, "jira-issue-panel.html"),
-      },
-    },
   },
 });
