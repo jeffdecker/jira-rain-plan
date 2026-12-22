@@ -62,7 +62,6 @@ APP_PLAN.md is the specification. CHECKLIST.md is the task list. CONTRACTS.md de
 
 - That storage:app and the @forge/kvs package are the right choices for saved plans.
 - That a team-managed project lets the app set the due date.
-- That the demo site includes Rovo chat. Another entrant reported that it does, and that the ordinary free developer site does not.
 - That judges' test sites include Rovo.
 - That Rovo asks the user to confirm before it runs an UPDATE action. The action documentation does not say so.
 
@@ -138,3 +137,4 @@ Held back: the Rovo agent (Phase 5) starts after the 11:30 AM decision, as a fou
 - 9:07 AM: Added the spec files and CONTRACTS.md, replaced AGENTS.md, and replaced the template's admin page and issue panel with a jira:projectPage starter. Also added the shared constants, date helpers, schedule fingerprint and Coffee Run sample data, with tests. Kept the nodejs26.x runtime that forge create chose, because Atlassian now recommends it over Node 24.
 - 9:08 AM: Deployed the project page starter to the development environment (version 2.0.0). Not installed on a site yet, so nothing has been seen running. Next: the user runs forge install --demo-site, then tracks A, B and C start.
 - 9:48 AM: The user provisioned the demo site (forge install --demo-site did not offer to, so forge site provision came first), installed the app and created the RAIN space. The starter page loads there, shows the project key and reaches the backend. Jira now calls projects "spaces" on screen. Rovo chat has not been checked yet.
+- 9:53 AM: The user confirmed that Rovo chat opens and answers on the demo site, so Phase 5 stays in the plan. Tracks A, B and C are running.

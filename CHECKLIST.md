@@ -34,7 +34,7 @@ Already finished: the idea, and a 1500 x 1000 thumbnail (rain-plan-thumbnail.png
 - [x] Claude Code: Deploy the untouched starter app with forge deploy.
 - [x] You: Run forge install --demo-site and accept the prompt to provision a demo site. It stays active for 90 days, which covers judging.
 - [x] You: Open the demo site, create a Jira project called Coffee Run (key RAIN), and confirm the starter page appears.
-- [ ] You: Check whether Rovo chat opens on the demo site. If it does not, skip Phase 5.
+- [x] You: Check whether Rovo chat opens on the demo site. If it does not, skip Phase 5.
 
 ## Phase 3: Scheduling engine (9:00 to 9:45 AM)
 
