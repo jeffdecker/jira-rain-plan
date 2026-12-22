@@ -1,0 +1,102 @@
+import React, { useState } from 'react';
+import { formatDay } from '../../../../src/shared/dates.js';
+import { castNames } from '../lib/plan.js';
+
+/** Where the producer says what went wrong. Several marks can be on at once. */
+export default function DisruptionControls({ schedule, disruption, disabled, onToggleRain, onAddCastOut, onRemoveCastOut, onClear }) {
+  const names = castNames(schedule.scenes);
+  const [name, setName] = useState('');
+  const [date, setDate] = useState('');
+
+  // Ignore a remembered choice that no longer exists, for example after a reset.
+  const chosenName = names.includes(name) ? name : '';
+  const chosenDate = schedule.days.includes(date) ? date : '';
+
+  const marks = [
+    ...disruption.rainDates.map((d) => ({ key: `rain-${d}`, label: `Rain on ${formatDay(d)}`, remove: () => onToggleRain(d) })),
+    ...disruption.castOut.map((c) => ({
+      key: `cast-${c.name}-${c.date}`,
+      label: `${c.name} out on ${formatDay(c.date)}`,
+      remove: () => onRemoveCastOut(c.name, c.date),
+    })),
+  ];
+
+  const submit = (event) => {
+    event.preventDefault();
+    if (!chosenName || !chosenDate) return;
+    onAddCastOut(chosenName, chosenDate);
+    setName('');
+    setDate('');
+  };
+
+  return (
+    <section className="panel controls" aria-labelledby="controls-heading">
+      <h2 id="controls-heading">What went wrong?</h2>
+      <div className="controls__groups">
+        <fieldset disabled={disabled}>
+          <legend>Rained out (pick a shoot day)</legend>
+          <div className="row">
+            {schedule.days.map((day) => {
+              const on = disruption.rainDates.includes(day);
+              return (
+                <button key={day} type="button" className="button button--toggle" aria-pressed={on} onClick={() => onToggleRain(day)}>
+                  {on && <span aria-hidden="true">✓ </span>}
+                  {formatDay(day)}
+                </button>
+              );
+            })}
+          </div>
+        </fieldset>
+
+        <fieldset disabled={disabled}>
+          <legend>Cast member out</legend>
+          <form className="row" onSubmit={submit}>
+            <label>
+              <span className="visually-hidden">Cast member</span>
+              <select value={chosenName} onChange={(e) => setName(e.target.value)}>
+                <option value="">Cast member…</option>
+                {names.map((n) => (
+                  <option key={n}>{n}</option>
+                ))}
+              </select>
+            </label>
+            <label>
+              <span className="visually-hidden">Shoot day</span>
+              <select value={chosenDate} onChange={(e) => setDate(e.target.value)}>
+                <option value="">Shoot day…</option>
+                {schedule.days.map((d) => (
+                  <option key={d} value={d}>
+                    {formatDay(d)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <button type="submit" className="button" disabled={!chosenName || !chosenDate}>
+              Mark as out
+            </button>
+          </form>
+        </fieldset>
+      </div>
+
+      {marks.length > 0 ? (
+        <div className="marks">
+          <span className="marks__label">Switched on:</span>
+          <ul>
+            {marks.map((mark) => (
+              <li key={mark.key}>
+                <button type="button" className="chip" disabled={disabled} onClick={mark.remove} aria-label={`Remove: ${mark.label}`}>
+                  {mark.label} <span aria-hidden="true">✕</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          <button type="button" className="button button--quiet" disabled={disabled} onClick={onClear}>
+            Clear all
+          </button>
+        </div>
+      ) : (
+        <p className="hint">Mark rain or a missing cast member to see a proposed plan. Nothing changes in Jira until you approve it.</p>
+      )}
+    </section>
+  );
+}

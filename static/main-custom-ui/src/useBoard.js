@@ -1,0 +1,186 @@
+/**
+ * The board's state and actions, kept apart from the screens that draw them.
+ *
+ * The important rule: a plan is only ever shown (and approved) if it was made for exactly
+ * the disruption that is switched on now.
+ */
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { ERRORS } from '../../../src/shared/contracts.js';
+import * as backend from './api/backend.js';
+import { castNames, count } from './lib/plan.js';
+
+const NOTHING = Object.freeze({ rainDates: [], castOut: [] });
+
+const hasDisruption = (d) => d.rainDates.length > 0 || d.castOut.length > 0;
+
+/** Drops marks for days or people that no longer exist after a reload. */
+function prune(disruption, schedule) {
+  const names = castNames(schedule.scenes);
+  const rainDates = disruption.rainDates.filter((d) => schedule.days.includes(d));
+  const castOut = disruption.castOut.filter((c) => schedule.days.includes(c.date) && names.includes(c.name));
+  return rainDates.length || castOut.length ? { rainDates, castOut } : NOTHING;
+}
+
+export function useBoard() {
+  const [schedule, setSchedule] = useState(null);
+  const [loadError, setLoadError] = useState('');
+  const [disruption, setDisruption] = useState(NOTHING);
+  // The latest answer to a simulation, remembered together with what was asked.
+  const [answer, setAnswer] = useState({ for: null, plan: null, error: '' });
+  // The one slow action in progress: 'load', 'sample', 'apply' or ''.
+  const [busy, setBusy] = useState('');
+  // The message about the last action. See components/Notice.jsx for the kinds.
+  const [notice, setNotice] = useState(null);
+
+  // The marks behind a plan that was not fully applied. A partial approval clears the marks
+  // from the screen, but "Make a new plan" and "Reload board" need them again.
+  const unfinished = useRef(NOTHING);
+  const marksToPlan = (current) => (hasDisruption(current) ? current : unfinished.current);
+
+  // A ref changes immediately, unlike state, so a fast double click cannot start two runs.
+  const running = useRef(false);
+  const exclusive = useCallback(async (label, task) => {
+    if (running.current) return;
+    running.current = true;
+    setBusy(label);
+    try {
+      await task();
+    } finally {
+      running.current = false;
+      setBusy('');
+    }
+  }, []);
+
+  const reload = useCallback(
+    () =>
+      exclusive('load', async () => {
+        setLoadError('');
+        const response = await backend.getSchedule();
+        if (response.ok) {
+          setSchedule(response.schedule);
+          setNotice(null);
+          // A new object, even with the same marks, makes the effect below plan again.
+          setDisruption((current) => ({ ...prune(marksToPlan(current), response.schedule) }));
+        } else {
+          setLoadError(response.error.message);
+        }
+      }),
+    [exclusive],
+  );
+
+  useEffect(() => {
+    reload();
+  }, [reload]);
+
+  // Ask for a new plan whenever the disruption changes. "stale" is set when the user has
+  // changed it again before the answer arrived, and then that answer is thrown away.
+  useEffect(() => {
+    if (!hasDisruption(disruption)) return undefined;
+    let stale = false;
+    backend.simulateDisruption(disruption).then((response) => {
+      if (stale) return;
+      setAnswer(
+        response.ok
+          ? { for: disruption, plan: response.plan, error: '' }
+          : { for: disruption, plan: null, error: response.error.message },
+      );
+    });
+    return () => {
+      stale = true;
+    };
+  }, [disruption]);
+
+  const active = hasDisruption(disruption);
+  const current = active && answer.for === disruption;
+  const plan = current ? answer.plan : null;
+  const planError = current ? answer.error : '';
+  const planning = active && !current;
+
+  /** Every change to the marks also clears the message about an earlier action. */
+  const change = (update) => {
+    if (running.current) return;
+    unfinished.current = NOTHING;
+    setNotice(null);
+    setDisruption(update);
+  };
+
+  const toggleRain = (date) =>
+    change((d) => ({
+      ...d,
+      rainDates: d.rainDates.includes(date) ? d.rainDates.filter((x) => x !== date) : [...d.rainDates, date].sort(),
+    }));
+
+  const addCastOut = (name, date) =>
+    change((d) =>
+      d.castOut.some((c) => c.name === name && c.date === date) ? d : { ...d, castOut: [...d.castOut, { name, date }] },
+    );
+
+  const removeCastOut = (name, date) =>
+    change((d) => ({ ...d, castOut: d.castOut.filter((c) => !(c.name === name && c.date === date)) }));
+
+  /** Discard happens only in the board. Nothing was written, so there is nothing to undo. */
+  const discard = () => change(NOTHING);
+
+  /** Plan the same marks again, after an error or an expired plan. */
+  const planAgain = () => {
+    const marks = marksToPlan(disruption); // read before change() forgets them
+    change({ ...prune(marks, schedule) });
+  };
+
+  /** Approve, and also Retry: both send the same planId. */
+  const approve = (planId) =>
+    exclusive('apply', async () => {
+      if (hasDisruption(disruption)) unfinished.current = disruption;
+      const response = await backend.applyPlan(planId);
+      if (response.ok) {
+        setSchedule(response.schedule);
+        setLoadError('');
+        if (!response.failed.length) unfinished.current = NOTHING;
+        setDisruption(NOTHING);
+        setNotice(
+          response.failed.length
+            ? { kind: 'partial', planId, updated: response.updated, failed: response.failed }
+            : { kind: 'approved', updated: response.updated },
+        );
+        return;
+      }
+      const { code, message } = response.error;
+      const kind =
+        {
+          [ERRORS.SCHEDULE_CHANGED]: 'changed',
+          [ERRORS.PLAN_NOT_FOUND]: 'expired',
+          [backend.NO_ANSWER]: 'unknown',
+        }[code] ?? 'failed';
+      // After a failed retry, keep the list of what was and was not updated ("previous").
+      setNotice((old) => ({ kind, planId, message, previous: old?.kind === 'partial' ? old : old?.previous }));
+    });
+
+  const loadSample = (reset) =>
+    exclusive('sample', async () => {
+      setNotice(null);
+      const response = await backend.loadSampleShoot(reset);
+      if (!response.ok) {
+        setNotice({ kind: 'error', message: response.error.message });
+        return;
+      }
+      setSchedule(response.schedule);
+      setLoadError('');
+      unfinished.current = NOTHING;
+      setDisruption(NOTHING);
+      setNotice({
+        kind: 'success',
+        message: reset
+          ? 'The sample shoot was reset to its original week.'
+          : `The sample shoot is ready. ${count(response.created, 'scene')} added to Jira.`,
+      });
+    });
+
+  return {
+    schedule, loadError, disruption, plan, planError, planning, busy, notice,
+    reload, toggleRain, addCastOut, removeCastOut, discard, planAgain, approve, loadSample,
+    dismiss: () => {
+      unfinished.current = NOTHING;
+      setNotice(null);
+    },
+  };
+}
