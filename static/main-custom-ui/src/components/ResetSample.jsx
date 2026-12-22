@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 /**
  * A quiet button with its own confirmation step. We do not use window.confirm() because the
@@ -6,10 +6,18 @@ import React, { useState } from 'react';
  */
 export default function ResetSample({ busy, onReset }) {
   const [asking, setAsking] = useState(false);
+  const opener = useRef(null);
+  const wasAsking = useRef(false);
+
+  // When the question closes, put keyboard focus back on the button that opened it.
+  useEffect(() => {
+    if (wasAsking.current && !asking) opener.current?.focus();
+    wasAsking.current = asking;
+  }, [asking]);
 
   if (!asking) {
     return (
-      <button type="button" className="button button--quiet" disabled={Boolean(busy)} onClick={() => setAsking(true)}>
+      <button ref={opener} type="button" className="button button--quiet" disabled={Boolean(busy)} onClick={() => setAsking(true)}>
         {busy === 'sample' ? 'Resetting…' : 'Reset sample shoot'}
       </button>
     );

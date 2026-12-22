@@ -5,6 +5,7 @@
  *   - rain on Thursday
  *   - Maya out on Wednesday
  *   - both of the above
+ *   - rain on Thursday and Friday (two moves and two unscheduled, not a real engine answer)
  * Any other disruption that blocks something returns those scenes as unscheduled, which is
  * also how to see the unscheduled state (for example, mark Maya out on all five days).
  *
@@ -98,6 +99,7 @@ function buildPlan(disruption) {
   const canned =
     {
       [`rain:${day(3)}`]: { 10: 0, 11: 1 },
+      [`rain:${day(3)}|rain:${day(4)}`]: { 10: 0, 11: 1 },
       [`Maya:${day(2)}`]: { 7: 0, 8: 1 },
       [[`rain:${day(3)}`, `Maya:${day(2)}`].sort().join('|')]: { 7: 3, 8: 3, 10: 0, 11: 1 },
     }[key] ?? {};

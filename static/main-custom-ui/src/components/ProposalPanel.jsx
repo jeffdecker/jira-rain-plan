@@ -11,6 +11,8 @@ export default function ProposalPanel({ schedule, plan, busy, onApprove, onDisca
   // Scenes that were not blocked but have to move so that a blocked one fits.
   const alsoMoving = plan.moves.filter((m) => !blockedIds.has(m.id));
   const unscheduled = [...plan.unscheduled].sort(bySceneNumber);
+  // Blocked scenes with no new day are listed once, under "Unscheduled".
+  const blockedAndMoving = plan.blocked.filter((b) => moves.has(b.id));
   const name = (item) => `Scene ${item.sceneNumber}: ${scenes.get(item.id)?.title ?? ''}`;
 
   const discard = (label) => (
@@ -39,8 +41,12 @@ export default function ProposalPanel({ schedule, plan, busy, onApprove, onDisca
         <div role="status">
           <p className="proposal__badge">Proposal only · nothing has been saved</p>
           <h2 id="proposal-heading">
-            {count(plan.moves.length, 'scene')} to move
-            {unscheduled.length > 0 && `, ${unscheduled.length} without a day`}
+            {[
+              plan.moves.length > 0 && `${count(plan.moves.length, 'scene')} to move`,
+              unscheduled.length > 0 && `${count(unscheduled.length, 'scene')} without a day`,
+            ]
+              .filter(Boolean)
+              .join(', ')}
           </h2>
           {plan.optimal === false && (
             <p>
@@ -58,17 +64,15 @@ export default function ProposalPanel({ schedule, plan, busy, onApprove, onDisca
         </div>
       </div>
 
-      {plan.blocked.length > 0 && (
+      {blockedAndMoving.length > 0 && (
         <>
-          <h3>Blocked: {count(plan.blocked.length, 'scene')}</h3>
+          <h3>Blocked, moving to a new day: {count(blockedAndMoving.length, 'scene')}</h3>
           <ul className="findings">
-            {plan.blocked.map((item) => (
+            {blockedAndMoving.map((item) => (
               <li key={item.id}>
                 <strong>{name(item)}</strong>
                 <span>{item.reasons.map(reasonSentence).join(' ')}</span>
-                <span className="findings__result">
-                  {moves.has(item.id) ? `→ ${formatDay(moves.get(item.id).toDate)}` : 'No day found'}
-                </span>
+                <span className="findings__result">→ {formatDay(moves.get(item.id).toDate)}</span>
               </li>
             ))}
           </ul>
