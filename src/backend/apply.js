@@ -19,17 +19,27 @@ const PLAN_ID = /^[A-Za-z0-9-]{1,64}$/;
 const planNotFound = () =>
   new AppError(ERRORS.PLAN_NOT_FOUND, 'This plan is no longer available. Make a new plan, then approve it.');
 
-async function loadPlan(actor, planId, { kvs, now }) {
+/**
+ * A saved plan, but only for the person who made it and only while it is fresh. The Rovo
+ * action uses it too: it is how it learns which project a plan ID belongs to.
+ */
+export async function findOwnPlan(accountId, planId, { kvs, now }) {
+  if (typeof planId !== 'string' || !PLAN_ID.test(planId)) throw planNotFound();
   const saved = await kvs.get(storageKeys.plan(planId));
   if (
     !saved ||
-    saved.projectId !== actor.projectId ||
-    saved.accountId !== actor.accountId ||
+    saved.accountId !== accountId ||
     // Storage can keep returning an expired value for up to 48 hours.
     !(now() - saved.createdAt < PLAN_LIFETIME_MS)
   ) {
     throw planNotFound();
   }
+  return saved;
+}
+
+async function loadPlan(actor, planId, deps) {
+  const saved = await findOwnPlan(actor.accountId, planId, deps);
+  if (saved.projectId !== actor.projectId) throw planNotFound();
   return saved;
 }
 

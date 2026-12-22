@@ -24,9 +24,13 @@ function errorFor(status) {
   return new AppError(ERRORS.JIRA_ERROR, message);
 }
 
-/** Make one of these per invocation: the time budget starts when it is created. */
-export function createJira({ requestJira, now, sleep }) {
-  const deadline = now() + TIME_BUDGET_MS;
+/** For an invocation that calls several core functions: they then share one time budget. */
+export function withDeadline(deps) {
+  return { ...deps, deadline: deps.now() + TIME_BUDGET_MS };
+}
+
+/** The time budget starts when this is created, unless deps already carry a deadline. */
+export function createJira({ requestJira, now, sleep, deadline = now() + TIME_BUDGET_MS }) {
 
   /** One request. A 429 means "not done, ask again later", so it is safe to repeat. */
   async function send(path, { method = 'GET', body } = {}) {
@@ -60,6 +64,23 @@ export function createJira({ requestJira, now, sleep }) {
 
   return {
     isOutOfTime: () => now() >= deadline,
+
+    /**
+     * The { id, key } of a project, given either one. Jira only answers for projects that the
+     * current user can see, and gives the same 404 for "hidden" and "does not exist".
+     */
+    async getProject(idOrKey) {
+      const response = await send(route`/rest/api/3/project/${idOrKey}`);
+      if (response.status === 403 || response.status === 404) {
+        throw new AppError(
+          ERRORS.NO_PERMISSION,
+          "That Jira project wasn't found, or you don't have permission to see it. Check the project key.",
+        );
+      }
+      if (!response.ok) throw errorFor(response.status);
+      const { id, key } = await response.json();
+      return { id: String(id), key };
+    },
 
     /**
      * Reads issues by ID, with their scene property. Issues that were deleted, and issues
