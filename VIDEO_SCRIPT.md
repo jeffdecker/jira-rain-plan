@@ -20,7 +20,7 @@ About 2 minutes 30 seconds. Every date and move below comes from the sample shoo
 | 0:42 | Point at the proposal, then at each reason | "Two outdoor scenes can't shoot. Rain Plan moves Park run to Monday and Bench talk to Tuesday, and tells me why. It checked that the cast is free and that no day goes over ten hours. It looks for the plan that moves the fewest scenes, so everything else stays where it was." |
 | 1:08 | Point at "Proposal only · nothing has been saved" | "So far, nothing has changed in Jira." |
 | 1:15 | Select **Approve**. Wait for the confirmation | "I approve it, and only now are the tickets updated." |
-| 1:22 | Select the issue key on Park run. Point at the due date, Dec 28. Close the ticket | "Here's Park run in Jira, with its new due date." |
+| 1:22 | Select the issue key on Park run. Point at the due date, Dec 28, then scroll to the comment. Close the ticket | "Here's Park run in Jira, with its new due date and a comment that says why it moved." |
 | 1:35 | Select **Ask the Rain Plan agent**. Send: *What if Maya is out Wednesday?* | "Now an actor is out too. This time I ask the Rovo agent." |
 | 1:45 | Show the answer: The argument and Packing boxes both move from Wed Dec 30 to Thu Dec 31 | "It uses the same scheduling engine as the board, so I get the same plan. Both of Maya's scenes are indoors, so they can use the rainy Thursday." |
 | 1:57 | Send: *Yes, apply that plan.* Show the confirmation card, then confirm | "Before anything is saved, Rovo lists every move and asks me to confirm." |

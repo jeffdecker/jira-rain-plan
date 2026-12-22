@@ -370,3 +370,27 @@ test('added days that could not be saved are saved when the plan is approved aga
   assert.deepEqual((await world.apply(plan.planId)).failed, []);
   assert.deepEqual(world.record().days, [...DAYS, ...plan.addedDays]);
 });
+
+test('approve records on each moved ticket why it moved, once', async () => {
+  const world = setup();
+  const { planId } = await world.planned();
+  await world.apply(planId);
+  await world.apply(planId);
+  assert.deepEqual(world.jira.scene(10).comments, [
+    'Rain Plan moved this scene from Thu Dec 31 to Mon Dec 28. Moved by the fake engine.',
+  ]);
+  assert.equal(world.jira.scene(11).comments.length, 1);
+  assert.deepEqual(world.jira.scene(1).comments, []);
+});
+
+test('a scene still moves if the comment is refused', async () => {
+  for (const status of [400, 403, 413]) {
+    const world = setup();
+    const { planId } = await world.planned();
+    world.jira.intercept = (call) => (call.body?.update?.comment ? reply(status) : undefined);
+    const result = await world.apply(planId);
+    assert.deepEqual(result.failed, []);
+    assert.equal(world.jira.scene(10).duedate, DAYS[0]);
+    assert.deepEqual(world.jira.scene(10).comments, []);
+  }
+});

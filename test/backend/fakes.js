@@ -34,7 +34,7 @@ export function fakeJira() {
 
     add({ projectId = PROJECT, summary = 'Scene', labels = [], property, duedate }) {
       const id = String((jira.nextId += 1));
-      const issue = { id, key: `RAIN-${id}`, projectId, summary, labels, duedate, property };
+      const issue = { id, key: `RAIN-${id}`, projectId, summary, labels, duedate, property, comments: [] };
       jira.issues.set(id, issue);
       return issue;
     },
@@ -140,6 +140,7 @@ export function fakeJira() {
       else {
         Object.assign(issue, body.fields);
         if (body.properties) issue.property = body.properties[0].value;
+        for (const { add } of body.update?.comment ?? []) issue.comments.push(add.body.content[0].content[0].text);
       }
       return reply(204);
     }

@@ -3,6 +3,7 @@
  * still the one the plan was made from.
  */
 import { ERRORS, SCENE_PROPERTY_KEY, storageKeys } from '../shared/contracts.js';
+import { formatDay } from '../shared/dates.js';
 import { fingerprintSchedule } from '../shared/fingerprint.js';
 import { forEachLimited } from './concurrency.js';
 import { defaultDeps } from './defaults.js';
@@ -42,6 +43,10 @@ async function loadPlan(actor, planId, deps) {
   if (saved.projectId !== actor.projectId) throw planNotFound();
   return saved;
 }
+
+/** The comment that records on the ticket why its scene moved. */
+const explain = ({ fromDate, toDate, reasonText }) =>
+  [`Rain Plan moved this scene from ${formatDay(fromDate)} to ${formatDay(toDate)}.`, reasonText].filter(Boolean).join(' ');
 
 /**
  * The schedule as it will be once the given moves have been made. As in readShoot(), a day
@@ -116,7 +121,10 @@ async function apply(actor, planId, jira, deps) {
     const property = properties[SCENE_PROPERTY_KEY];
     try {
       // Change the date only, and keep every other field of the property.
-      await jira.moveScene(move.id, { ...property, shootDate: move.toDate }, Boolean(fields.duedate));
+      await jira.moveScene(move.id, { ...property, shootDate: move.toDate }, {
+        hasDueDate: Boolean(fields.duedate),
+        comment: explain(move),
+      });
     } catch (error) {
       if (error.code === ERRORS.NO_PERMISSION) refused.add(move.id);
       return;
