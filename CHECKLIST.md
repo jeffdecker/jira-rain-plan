@@ -47,13 +47,13 @@ Already finished: the idea, and a 1500 x 1000 thumbnail (rain-plan-thumbnail.png
 ## Phase 4: Jira board (9:45 to 11:30 AM)
 
 - [x] Claude Code: Set the manifest modules and scopes, then run forge lint.
-- [ ] Claude Code: Build "Load sample shoot". It creates the 14 scenes in the current project, dated to the next Monday to Friday, and does not create duplicates if clicked twice.
-- [ ] Claude Code: Read scenes from Jira and show the stripboard, with one column per shoot day.
-- [ ] Claude Code: Add the disruption controls: rain on a day, and a cast member out on a day.
-- [ ] Claude Code: Show the proposed plan with moved scenes highlighted, a reason for each move, and any scene that cannot be placed.
-- [ ] Claude Code: Add Approve and Discard. Only Approve writes to Jira, and it refuses a plan if the schedule changed after the plan was made.
-- [ ] Claude Code: Add empty, loading and error states, including a clear message when the user lacks permission.
-- [ ] Claude Code: Deploy, then run the rain and sick-actor scenarios on the demo site.
+- [x] Claude Code: Build "Load sample shoot". It creates the 14 scenes in the current project, dated to the next Monday to Friday, and does not create duplicates if clicked twice.
+- [x] Claude Code: Read scenes from Jira and show the stripboard, with one column per shoot day.
+- [x] Claude Code: Add the disruption controls: rain on a day, and a cast member out on a day.
+- [x] Claude Code: Show the proposed plan with moved scenes highlighted, a reason for each move, and any scene that cannot be placed.
+- [x] Claude Code: Add Approve and Discard. Only Approve writes to Jira, and it refuses a plan if the schedule changed after the plan was made.
+- [x] Claude Code: Add empty, loading and error states, including a clear message when the user lacks permission.
+- [x] Claude Code: Deploy, then run the rain and sick-actor scenarios on the demo site.
 - [ ] You: Click through the board as a first-time user and list anything confusing.
 - [ ] You: Decision at 11:30 AM. If the board does not work end to end, skip Phase 5 and the Best Agents bonus.
 

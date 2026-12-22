@@ -60,8 +60,6 @@ APP_PLAN.md is the specification. CHECKLIST.md is the task list. CONTRACTS.md de
 
 ## Not yet verified
 
-- That storage:app and the @forge/kvs package are the right choices for saved plans.
-- That a team-managed project lets the app set the due date.
 - That judges' test sites include Rovo.
 - That Rovo asks the user to confirm before it runs an UPDATE action. The action documentation does not say so.
 
@@ -139,3 +137,4 @@ Held back: the Rovo agent (Phase 5) starts after the 11:30 AM decision, as a fou
 - 9:48 AM: The user provisioned the demo site (forge install --demo-site did not offer to, so forge site provision came first), installed the app and created the RAIN space. The starter page loads there, shows the project key and reaches the backend. Jira now calls projects "spaces" on screen. Rovo chat has not been checked yet.
 - 9:53 AM: The user confirmed that Rovo chat opens and answers on the demo site, so Phase 5 stays in the plan. Tracks A, B and C are running.
 - 10:03 AM: Phase 3 finished. Track A's engine is reviewed and merged. Every expected result passes, and the search matches a brute-force solver on 2,000 random schedules. It has not run on Forge yet.
+- 10:11 AM: Tracks B and C reviewed and merged, and version 2.1.0 deployed. On the demo site, these all worked: loading 14 scenes (double-clicked, no duplicates), rain Thursday (2 moves), Maya out Wednesday (2 moves), both together (4 moves), Approve, reset, and refusing a plan after the schedule changed in Jira. Approved dates were still there after a page refresh. Due dates and @forge/kvs storage work in this team-managed space. Not tested there: a partly failed Approve, a user without permission, and Maya out all week.
