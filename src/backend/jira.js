@@ -123,13 +123,6 @@ export function createJira({ requestJira, now, sleep, deadline = now() + TIME_BU
       return ids;
     },
 
-    /** IDs of issues that the current user created in the project in the last hour. */
-    async findRecentIssueIds(projectId) {
-      const jql = `project = ${projectId} AND creator = currentUser() AND created >= "-1h" ORDER BY created DESC`;
-      const page = await getJson(route`/rest/api/3/search/jql`, { method: 'POST', body: { jql, maxResults: 100 } });
-      return (page.issues ?? []).map((issue) => String(issue.id));
-    },
-
     /** The current user's permissions in the project, as { CREATE_ISSUES: true, ... }. */
     async getPermissions(projectId, keys) {
       const query = new URLSearchParams({ projectId, permissions: keys.join(',') });
@@ -178,12 +171,23 @@ export function createJira({ requestJira, now, sleep, deadline = now() + TIME_BU
       }
     },
 
-    /** Changes the title and the scene property in one request: both are saved, or neither. */
-    async setTitleAndScene(issueId, title, value) {
-      await call(route`/rest/api/3/issue/${issueId}`, {
+    /**
+     * Moves a scene to value.shootDate: the due date and the scene property change in one
+     * request, so both are saved or neither is. Some projects have no due date. There, the
+     * date in the property is the only one.
+     */
+    async moveScene(issueId, value, hasDueDate) {
+      const response = await send(route`/rest/api/3/issue/${issueId}`, {
         method: 'PUT',
-        body: { fields: { summary: title }, properties: [{ key: SCENE_PROPERTY_KEY, value }] },
+        body: { fields: { duedate: value.shootDate }, properties: [{ key: SCENE_PROPERTY_KEY, value }] },
       });
+      if (response.ok) return;
+      if (response.status === 400 && !hasDueDate) {
+        await this.setSceneProperty(issueId, value);
+        return;
+      }
+      console.warn('Moving a scene failed with status', response.status);
+      throw errorFor(response.status);
     },
 
     /**

@@ -208,32 +208,8 @@ export function useBoard() {
       setNotice((old) => ({ kind, planId, message, previous: old?.kind === 'partial' ? old : old?.previous }));
     });
 
-  /**
-   * Adds or changes a scene. Resolves with an error message for the form, or '' if it worked.
-   * An open proposal was made for the old scenes, so it is planned again.
-   */
-  const saveScene = async (input) => {
-    const { scene, before } = input;
-    let problem = 'Rain Plan is busy. Try again in a moment.';
-    await exclusive('scene', async () => {
-      const response = await backend.saveScene(input);
-      problem = '';
-      if (!response.ok) {
-        problem =
-          response.error.code === backend.NO_ANSWER
-            ? 'We could not confirm that the scene was saved. Check the board before you try again.'
-            : response.error.message;
-        return;
-      }
-      setSchedule(response.schedule);
-      setDisruption((current) => ({ ...prune(current, response.schedule) }));
-      setNotice({ kind: 'success', message: before ? `Scene ${before.sceneNumber}, ${scene.title}, was updated in Jira.` : `${scene.title} was added to Jira as ${response.key}.` });
-    });
-    return problem;
-  };
-
   const removeMissing = () =>
-    exclusive('scene', async () => {
+    exclusive('missing', async () => {
       const response = await backend.removeMissingScenes();
       if (!response.ok) {
         setNotice({ kind: 'error', message: response.error.message });
@@ -267,7 +243,7 @@ export function useBoard() {
 
   return {
     schedule, missing, loadError, disruption, plan, planError, planning, busy, notice,
-    reload, toggleRain, addCastOut, removeCastOut, setExtraWeek, discard, planAgain, approve, loadSample, saveScene, removeMissing,
+    reload, toggleRain, addCastOut, removeCastOut, setExtraWeek, discard, planAgain, approve, loadSample, removeMissing,
     dismiss: () => {
       unfinished.current = NOTHING;
       setNotice(null);

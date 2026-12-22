@@ -21,10 +21,16 @@ To start again, select **Reset sample shoot**.
 
 ## Plan your own shoot
 
-- **Add a scene** creates a Jira issue with the title, location, cast, length and shoot day. In an empty space, choose **Add your first scene** instead of the sample.
-- **Edit** on a scene changes its details. You can choose any shoot day, and a day in a new week adds that week to the board.
-- **Add a week** appears when some scenes fit nowhere. It lets the plan use the next five weekdays.
-- If a scene's Jira issue is deleted, planning pauses until a project admin takes the scene out of the shoot.
+Scenes are ordinary Jira tickets, so you create and edit them in Jira. Rain Plan only moves them when plans change.
+
+1. Create a ticket with Jira's own **Create** button, and give it a title and a **due date**. The due date is the shoot day.
+2. Open the ticket and expand **Scene details** in the right-hand column. Enter the cast, location, inside or outside, day or night, and length, then select **Add to shoot**.
+3. Open the **Rain Plan** tab. The scene is on its shoot day.
+
+- Change the due date anywhere in Jira, and the board follows within a few seconds.
+- **Take out of shoot** in the same section removes a scene from the plan and leaves the ticket alone.
+- **Add a week** appears on the board when some scenes fit nowhere. It lets the plan use the next five weekdays.
+- If a scene's ticket is deleted, planning pauses until a project admin takes the scene out of the shoot.
 
 ## How it decides
 
@@ -37,7 +43,7 @@ The board and the agent use the same scheduling code, so they cannot disagree. T
 - It does not account for travel time, crew rest between days, equipment or live weather.
 - It does not know who is available on newly added days. Check with the cast.
 - The agent cannot add, edit or delete scenes.
-- Existing Jira issues cannot be turned into scenes yet.
+- Scene details are not Jira fields yet, so they do not appear on Jira's Board cards or in search.
 
 ## Data and permissions
 
@@ -46,7 +52,7 @@ Rain Plan runs entirely on Atlassian Forge. It makes no calls to outside service
 | Permission | Why |
 | --- | --- |
 | `read:jira-work` | Read the scenes |
-| `write:jira-work` | Create scenes and save approved shoot days |
+| `write:jira-work` | Create the sample scenes, and save scene details and approved shoot days |
 | `storage:app` | Remember which issues belong to the shoot, and proposed plans |
 
 ## For developers
@@ -69,6 +75,7 @@ Build before every `forge deploy`, because Forge uploads the built board and doe
 | `src/backend` | Reading and writing Jira and Forge storage |
 | `src/actions.js` | The three actions that the Rovo agent uses |
 | `static/main-custom-ui` | The board (React) |
+| `src/ticket` | Scene details on the ticket (UI Kit) |
 | `static/agent` | The agent's instructions |
 | `test` | Automated tests |
 

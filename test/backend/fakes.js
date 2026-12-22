@@ -90,9 +90,6 @@ export function fakeJira() {
       const project = jira.projects.find((p) => p.id === projectRef || p.key === projectRef);
       return project ? reply(200, project) : reply(404);
     }
-    if (path === '/rest/api/3/search/jql' && body.jql.includes('creator = currentUser()')) {
-      return reply(200, { issues: [...jira.issues.values()].filter((i) => !jira.hidden.has(i.id)).map(({ id }) => ({ id })) });
-    }
     if (path === '/rest/api/3/search/jql') {
       const projectId = body.jql.match(/^project = (\d+) /)[1];
       const found = [...jira.issues.values()].filter(
@@ -216,10 +213,10 @@ export function setup({ targets = { 10: 0, 11: 1 } } = {}) {
   };
   const resolvers = createResolvers(world.deps);
 
-  world.call = (name, payload = {}, { projectId = PROJECT, accountId = USER } = {}) =>
+  world.call = (name, payload = {}, { projectId = PROJECT, accountId = USER, issue } = {}) =>
     resolvers[name]({
       payload,
-      context: { accountId, extension: { project: { id: projectId, key: 'RAIN' } } },
+      context: { accountId, extension: { project: { id: projectId, key: 'RAIN' }, ...(issue && { issue: { id: issue.id } }) } },
     });
   world.load = (payload, who) => world.call(RESOLVERS.loadSampleShoot, payload, who);
   world.read = (who) => world.call(RESOLVERS.getSchedule, {}, who);
@@ -237,10 +234,10 @@ export function setup({ targets = { 10: 0, 11: 1 } } = {}) {
   return world;
 }
 
-/** An intercept that answers with a status for property writes to the given scenes. */
+/** An intercept that answers with a status for writes to the given scenes. */
 export function failSceneWrites(jira, status, numbers) {
   return (call) => {
-    const id = call.path.match(/\/issue\/(\d+)\/properties\//)?.[1];
+    const id = call.path.match(/\/issue\/(\d+)/)?.[1];
     if (call.method === 'PUT' && id && numbers.includes(jira.issues.get(id).property.sceneNumber)) {
       return reply(status);
     }

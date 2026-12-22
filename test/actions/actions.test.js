@@ -229,7 +229,7 @@ test("another user's, an expired and an unknown plan are refused", async () => {
 test('a changed schedule is refused', async () => {
   const w = await world();
   const { planId } = await w.plan();
-  w.jira.scene(3).property.shootDate = THU;
+  w.jira.scene(3).duedate = THU;
 
   const result = await w.approve(planId);
 

@@ -43,11 +43,6 @@ async function loadPlan(actor, planId, deps) {
   return saved;
 }
 
-/** The due date is a convenience copy. A project may not allow it, and that is fine. */
-async function setDueDate(jira, move) {
-  if (!jira.isOutOfTime()) await jira.tryEditIssue(move.id, { fields: { duedate: move.toDate } });
-}
-
 /**
  * The schedule as it will be once the given moves have been made. As in readShoot(), a day
  * outside the shoot becomes a shoot day when a scene moves there.
@@ -117,16 +112,16 @@ async function apply(actor, planId, jira, deps) {
   const refused = new Set();
   await forEachLimited(pending, CONCURRENCY, async (move) => {
     if (jira.isOutOfTime()) return; // left for the retry
-    const property = issuesById.get(move.id).properties[SCENE_PROPERTY_KEY];
+    const { properties, fields } = issuesById.get(move.id);
+    const property = properties[SCENE_PROPERTY_KEY];
     try {
       // Change the date only, and keep every other field of the property.
-      await jira.setSceneProperty(move.id, { ...property, shootDate: move.toDate });
+      await jira.moveScene(move.id, { ...property, shootDate: move.toDate }, Boolean(fields.duedate));
     } catch (error) {
       if (error.code === ERRORS.NO_PERMISSION) refused.add(move.id);
       return;
     }
     written.add(move.id);
-    await setDueDate(jira, move);
   });
 
   // A request can fail on the way back although Jira saved the change, so check.
@@ -137,9 +132,6 @@ async function apply(actor, planId, jira, deps) {
         const move = pending.find((m) => m.id === scene.id);
         if (move && !written.has(move.id) && scene.shootDate === move.toDate) {
           written.add(move.id);
-          // Its worker stopped at the error. This is the only chance: a later Approve
-          // treats the scene as done.
-          await setDueDate(jira, move);
         }
       }
     } catch {

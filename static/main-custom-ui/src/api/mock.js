@@ -47,15 +47,6 @@ export async function mockInvoke(name, payload) {
     return { ok: true, schedule: copy(schedule), missing: flags.has('missing') ? 1 : 0 };
   }
 
-  if (name === RESOLVERS.saveScene) {
-    const { scene, before } = payload;
-    const number = Math.max(0, ...schedule.scenes.map((s) => s.sceneNumber)) + 1;
-    const saved = before ? { ...before, ...scene } : { ...scene, id: `new-${number}`, key: `MOCK-${number}`, sceneNumber: number, own: true };
-    schedule.scenes = [...schedule.scenes.filter((s) => s.id !== saved.id), saved];
-    schedule.days = [...new Set([...schedule.days, saved.shootDate])].sort();
-    return { ok: true, schedule: copy(schedule), key: saved.key };
-  }
-
   if (name === RESOLVERS.loadSampleShoot) {
     const created = schedule.scenes.length ? 0 : 14;
     schedule = buildSampleShoot(monday);

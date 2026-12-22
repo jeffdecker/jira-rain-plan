@@ -174,23 +174,6 @@ legend {
   border-radius: 999px;
 }
 
-/* Scene form */
-.scene-form { display: flex; flex-direction: column; gap: 14px; }
-.scene-form__fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 16px; }
-.scene-form label { display: flex; flex-direction: column; gap: 4px; color: var(--muted); }
-.scene-form .scene-form__name { flex-direction: row; align-items: center; gap: 6px; color: var(--text); }
-.scene-form input:not([type='checkbox']) {
-  font: inherit;
-  min-height: 34px;
-  border-radius: 6px;
-  border: 1px solid var(--line);
-  background: var(--bg);
-  color: var(--text);
-  padding: 4px 10px;
-}
-.scene-form__problem { color: var(--bad); font-weight: 700; }
-.empty .empty__choices { justify-content: center; }
-
 /* Proposal and notices */
 .proposal {
   border: 2px dashed var(--accent);
@@ -354,7 +337,7 @@ legend {
   outline-offset: 1px;
   animation: arrive 0.45s ease-out;
 }
-.strip__actions { display: flex; justify-content: space-between; gap: 8px; margin-top: 4px; }
+.strip__actions { margin-top: 4px; }
 .strip__actions button {
   font: inherit;
   font-size: 12px;

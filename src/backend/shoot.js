@@ -29,9 +29,19 @@ export function isSceneInProject(issue, projectId) {
   return String(issue.fields?.project?.id) === projectId && isSceneRecord(issue.properties?.[SCENE_PROPERTY_KEY]);
 }
 
+/**
+ * The shoot day is the issue's due date, so that people can change it anywhere in Jira. The
+ * date in the scene property counts only if there is no due date: some projects do not have
+ * that field, and somebody may have cleared it.
+ */
+function shootDateOf(issue) {
+  const { duedate } = issue.fields;
+  return isValidDate(duedate) ? duedate : issue.properties[SCENE_PROPERTY_KEY].shootDate;
+}
+
 /** A Scene as described in contracts.js: the listed fields only. */
 function toScene(issue) {
-  const { sceneNumber, cast, location, setting, time, minutes, shootDate, own } = issue.properties[SCENE_PROPERTY_KEY];
+  const { sceneNumber, cast, location, setting, time, minutes, own } = issue.properties[SCENE_PROPERTY_KEY];
   return {
     id: String(issue.id),
     key: issue.key,
@@ -42,7 +52,7 @@ function toScene(issue) {
     setting,
     time,
     minutes,
-    shootDate,
+    shootDate: shootDateOf(issue),
     ...(own === true && { own }),
   };
 }

@@ -6,13 +6,13 @@ Every item starts with its owner. "You" means a person has to do it. "Claude Cod
 
 Already finished: the idea, and a 1500 x 1000 thumbnail (rain-plan-thumbnail.png, in the Claude chat).
 
-## Where we are (11:57 AM)
+## Where we are (12:15 PM)
 
 - **Done:** Phases 1 to 3, and all the building in Phases 4 and 5. Production runs version 2.0.0: the board, the agent and the extra week.
-- **In review:** Add and edit scenes on the board (pull request 11, development version 2.17.0). It works on the demo site and is not in production yet.
+- **In review:** Scenes as ordinary Jira tickets (pull request 11, development version 2.20.0). The due date is the shoot day, and "Scene details" on a ticket holds the rest. It works on the demo site and is not in production yet.
 - **Waiting for you:** Create the installation link and install the production app on another site (Phase 6). Then the three open "You" items in Phases 4 and 5.
 - **Next:** README.md is drafted in the same pull request. Then Phase 7 (video and screenshots) and Phase 8 (Devpost text and submission).
-- **Not tested:** The app in production, a site without Rovo, a user without permission, an approval that only partly succeeds, and taking a deleted scene out of the shoot on a real site.
+- **Not tested:** The app in production, a site without Rovo, a user without permission, an approval that only partly succeeds, a shoot without the sample, and taking a deleted scene out of the shoot on a real site.
 
 ## Rules for Claude Code
 
@@ -76,8 +76,8 @@ Already finished: the idea, and a 1500 x 1000 thumbnail (rain-plan-thumbnail.png
 - [x] Claude Code: Show which scenes move on Rovo's confirmation card.
 - [x] Claude Code: Let the shoot be extended by a week when scenes fit on no current day, for example for jury duty.
 - [x] Claude Code: Show one week at a time on the board, with arrows to move between weeks.
-- [x] Claude Code (Stretch): Let users add and edit their own scenes on the board. Each one becomes a Jira issue.
-- [ ] Claude Code (Stretch): Turn an existing Jira issue into a scene.
+- [x] Claude Code (Stretch): Let users add or edit scene details on their own Jira issues.
+- [ ] Claude Code (Stretch, after the hackathon): A Scene issue type with real Jira fields.
 - [ ] Claude Code (Stretch): Expose the read-only actions through a rovo:mcp module.
 
 ## Phase 6: Production and install link (12:30 to 1:15 PM)

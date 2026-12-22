@@ -6,7 +6,7 @@ import { DAYS, failSceneWrites, PROJECT, reply, setup, USER } from './fakes.js';
 
 const datesOf = (world, ...numbers) => numbers.map((n) => world.jira.scene(n).property.shootDate);
 const keysOf = (world, ...numbers) => numbers.map((n) => world.jira.scene(n).key);
-const propertyWrites = (world) => world.jira.writes().filter((call) => call.path.includes('/properties/'));
+const sceneWrites = (world) => world.jira.writes().filter((call) => call.method === 'PUT');
 
 test('a plan is saved without changing Jira', async () => {
   const world = setup();
@@ -71,7 +71,7 @@ test('approve writes only the planned moves and keeps other property fields', as
   assert.deepEqual(datesOf(world, 10, 11), [DAYS[0], DAYS[1]]);
   assert.equal(world.jira.scene(10).duedate, DAYS[0]);
   assert.equal(world.jira.scene(10).property.note, 'keep me');
-  assert.equal(world.jira.writes().length, 4); // two properties and two due dates
+  assert.equal(world.jira.writes().length, 2); // due date and scene details go together
   assert.deepEqual(result.schedule, (await world.read()).schedule);
 });
 
@@ -91,7 +91,7 @@ test('applying a fully applied plan again writes nothing', async () => {
 test('a plan is refused if the schedule changed', async () => {
   const world = setup();
   const plan = await world.planned();
-  world.jira.scene(2).property.shootDate = DAYS[4];
+  world.jira.scene(2).duedate = DAYS[4];
 
   const result = await world.apply(plan.planId);
 
@@ -139,7 +139,7 @@ test('after a partial failure, a retry writes only what is left', async () => {
 
   assert.deepEqual(retry.updated, keysOf(world, 10, 11));
   assert.deepEqual(retry.failed, []);
-  assert.equal(propertyWrites(world).length, 1);
+  assert.equal(sceneWrites(world).length, 1);
   assert.deepEqual(datesOf(world, 10, 11), [DAYS[0], DAYS[1]]);
 });
 
@@ -150,7 +150,7 @@ test('a retry is refused after somebody else edits the schedule', async () => {
     world.jira.intercept = failSceneWrites(world.jira, 500, [11]);
     await world.apply(plan.planId);
     world.jira.intercept = null;
-    world.jira.scene(edited).property.shootDate = DAYS[4];
+    world.jira.scene(edited).duedate = DAYS[4];
     world.jira.calls.length = 0;
 
     const retry = await world.apply(plan.planId);
@@ -164,9 +164,9 @@ test('a change that Jira saved but reported as failed counts as done', async () 
   const world = setup();
   const plan = await world.planned();
   world.jira.intercept = (call) => {
-    const id = call.path.match(/\/issue\/(\d+)\/properties\//)?.[1];
+    const id = call.method === 'PUT' && call.path.match(/\/issue\/(\d+)$/)?.[1];
     if (id) {
-      world.jira.issues.get(id).property = call.body;
+      Object.assign(world.jira.issues.get(id), call.body.fields, { property: call.body.properties[0].value });
       return reply(504);
     }
   };
@@ -179,9 +179,22 @@ test('a change that Jira saved but reported as failed counts as done', async () 
   assert.equal(world.jira.scene(11).duedate, DAYS[1]);
 });
 
-test('a due date that cannot be set is not a failed scene', async () => {
+test('a refused due date is a failed scene, and nothing of it is saved', async () => {
   const world = setup();
   const plan = await world.planned();
+  world.jira.intercept = (call) => (call.method === 'PUT' && call.body.fields?.duedate === DAYS[1] ? reply(400) : undefined);
+
+  const result = await world.apply(plan.planId);
+
+  assert.deepEqual(result.failed, keysOf(world, 11));
+  assert.deepEqual([world.jira.scene(11).duedate, ...datesOf(world, 11)], [DAYS[3], DAYS[3]]);
+});
+
+test('a project without due dates uses the date in the scene details', async () => {
+  const world = setup();
+  await world.load();
+  for (const issue of world.jira.issues.values()) issue.duedate = undefined;
+  const { plan } = await world.simulate();
   world.jira.intercept = (call) => {
     if (call.method === 'PUT' && /\/issue\/\d+$/.test(call.path)) return reply(400);
   };
@@ -190,7 +203,7 @@ test('a due date that cannot be set is not a failed scene', async () => {
 
   assert.deepEqual(result.failed, []);
   assert.deepEqual(datesOf(world, 10, 11), [DAYS[0], DAYS[1]]);
-  assert.equal(world.jira.scene(10).duedate, DAYS[3]);
+  assert.deepEqual(result.schedule, (await world.read()).schedule);
 });
 
 test('a rate limited write is repeated after the time Jira asks for', async () => {
@@ -228,9 +241,9 @@ test('a wait longer than the time left is not attempted', async () => {
 test('writes stop when time is short, and the rest can be retried', async () => {
   const world = setup({ targets: { 1: 1, 2: 1, 3: 1, 4: 2, 5: 2, 6: 2, 7: 0, 8: 0 } });
   const plan = await world.planned();
-  // Every property write takes 10 seconds.
+  // Every write takes 10 seconds.
   world.jira.intercept = (call) => {
-    if (call.path.includes('/properties/')) world.time += 10_000;
+    if (call.method === 'PUT') world.time += 10_000;
   };
 
   const first = await world.apply(plan.planId);
@@ -336,7 +349,7 @@ test('dates in the extra week are refused unless it is allowed', async () => {
 test('an added day stays a shoot day after its scenes are moved away in Jira', async () => {
   const { world, plan } = await juryDuty();
   await world.apply(plan.planId);
-  for (const move of plan.moves) world.jira.scene(move.sceneNumber).property.shootDate = DAYS[0];
+  for (const move of plan.moves) world.jira.scene(move.sceneNumber).duedate = DAYS[0];
   assert.deepEqual((await world.read()).schedule.days, [...DAYS, ...plan.addedDays]);
 });
 

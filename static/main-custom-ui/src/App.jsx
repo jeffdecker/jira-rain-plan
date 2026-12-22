@@ -1,12 +1,11 @@
 import React, { useState } from 'react';
-import { formatDay, mondayOf, nextMonday } from '../../../src/shared/dates.js';
+import { formatDay } from '../../../src/shared/dates.js';
 import AskAgent from './components/AskAgent.jsx';
 import DayColumn from './components/DayColumn.jsx';
 import DisruptionControls from './components/DisruptionControls.jsx';
 import Notice from './components/Notice.jsx';
 import ProposalPanel from './components/ProposalPanel.jsx';
 import ResetSample from './components/ResetSample.jsx';
-import SceneForm from './components/SceneForm.jsx';
 import WeekNav from './components/WeekNav.jsx';
 import { buildColumns, count, groupByWeek } from './lib/plan.js';
 import { useBoard } from './useBoard.js';
@@ -23,8 +22,6 @@ export default function App() {
   const board = useBoard();
   // The Monday of the week on screen. Kept as a date, so that it survives weeks coming and going.
   const [monday, setMonday] = useState('');
-  // The open scene form: null, or { before } with the scene being edited, if any.
-  const [form, setForm] = useState(null);
   const { schedule, missing, loadError, disruption, plan, planError, planning, busy, notice } = board;
 
   const loadFailed = loadError && (
@@ -56,15 +53,6 @@ export default function App() {
   const weeks = groupByWeek(buildColumns(schedule, plan));
   // Back to the first week if the chosen one is gone, for example after Discard or a reset.
   const weekIndex = Math.max(0, weeks.findIndex((week) => week.monday === monday));
-  const openForm = (before) => setForm({ before });
-  const saveScene = async (input) => {
-    const problem = await board.saveScene(input);
-    if (!problem) {
-      setForm(null);
-      setMonday(mondayOf(input.scene.shootDate)); // show the week that the scene is in
-    }
-    return problem;
-  };
   const proposed = Boolean(plan?.moves.length || plan?.unscheduled.length);
 
   return (
@@ -81,9 +69,6 @@ export default function App() {
         </div>
         {hasScenes && (
           <div className="page__actions">
-            <button type="button" className="button" disabled={Boolean(busy || form)} onClick={() => openForm()}>
-              Add a scene
-            </button>
             <AskAgent />
             {schedule.scenes.some((scene) => !scene.own) && <ResetSample busy={busy} onReset={() => board.loadSample(true)} />}
           </div>
@@ -116,33 +101,20 @@ export default function App() {
           </button>
         </div>
       )}
-      {form && (
-        <SceneForm
-          key={form.before?.id ?? 'new'}
-          before={form.before}
-          schedule={schedule}
-          firstDate={weeks[weekIndex]?.columns[0].date ?? nextMonday(new Date().toISOString().slice(0, 10))}
-          busy={busy}
-          onSave={saveScene}
-          onClose={() => setForm(null)}
-        />
-      )}
 
       {!hasScenes ? (
         <section className="panel empty">
           <h2>No scenes yet</h2>
           <p>
-            Add the scenes of your own shoot, or load the sample shoot, “Coffee Run”, to try Rain Plan. The sample adds 14 fictional scenes to
-            this project as Jira issues, scheduled Monday to Friday of the coming week.
+            Load the sample shoot, “Coffee Run”, to try Rain Plan. It adds 14 fictional scenes to this project as Jira issues, scheduled Monday to
+            Friday of the coming week.
           </p>
-          <div className="row empty__choices">
-            <button type="button" className="button button--primary" disabled={Boolean(busy)} onClick={() => board.loadSample(false)}>
-              {busy === 'sample' ? 'Loading sample shoot…' : 'Load sample shoot'}
-            </button>
-            <button type="button" className="button" disabled={Boolean(busy || form)} onClick={() => openForm()}>
-              Add your first scene
-            </button>
-          </div>
+          <button type="button" className="button button--primary" disabled={Boolean(busy)} onClick={() => board.loadSample(false)}>
+            {busy === 'sample' ? 'Loading sample shoot…' : 'Load sample shoot'}
+          </button>
+          <p>
+            Or plan your own shoot: open a ticket in this space, set its due date to the shoot day, and fill in “Scene details” on the right.
+          </p>
         </section>
       ) : (
         <>
@@ -210,8 +182,6 @@ export default function App() {
                 column={column}
                 rained={disruption.rainDates.includes(column.date)}
                 castOut={disruption.castOut.filter((c) => c.date === column.date).map((c) => c.name)}
-                // A proposal shows scenes on days that are not saved yet, so editing waits.
-                onEdit={busy || form || proposed ? null : openForm}
               />
             ))}
           </div>
