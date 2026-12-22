@@ -6,12 +6,11 @@ Every item starts with its owner. "You" means a person has to do it. "Claude Cod
 
 Already finished: the idea, and a 1500 x 1000 thumbnail (rain-plan-thumbnail.png, in the Claude chat).
 
-## Where we are (12:15 PM)
+## Where we are (12:23 PM)
 
-- **Done:** Phases 1 to 3, and all the building in Phases 4 and 5. Production runs version 2.0.0: the board, the agent and the extra week.
-- **In review:** Scenes as ordinary Jira tickets (pull request 11, development version 2.20.0). The due date is the shoot day, and "Scene details" on a ticket holds the rest. It works on the demo site and is not in production yet.
+- **Done:** Phases 1 to 5, except your three checks below. Production runs version 2.1.0, with everything that was built: the board, the agent, the extra week, and scenes as ordinary Jira tickets. README.md is written.
 - **Waiting for you:** Create the installation link and install the production app on another site (Phase 6). Then the three open "You" items in Phases 4 and 5.
-- **Next:** README.md is drafted in the same pull request. Then Phase 7 (video and screenshots) and Phase 8 (Devpost text and submission).
+- **Next:** Phase 7 (video script, video and screenshots) and Phase 8 (Devpost text and submission). No new features after 12:30 PM.
 - **Not tested:** The app in production, a site without Rovo, a user without permission, an approval that only partly succeeds, a shoot without the sample, and taking a deleted scene out of the shoot on a real site.
 
 ## Rules for Claude Code
@@ -89,7 +88,7 @@ Already finished: the idea, and a 1500 x 1000 thumbnail (rain-plan-thumbnail.png
 - [ ] You: Do not submit the app to the Marketplace today. That blocks sharing by link.
 - [ ] You: Open the link in a private browser window and install the production app on a site that does not have it.
 - [ ] You: Load the sample shoot there and repeat the rain scenario.
-- [ ] Claude Code: Write README.md with the judge instructions: install, open, load sample, try rain, approve, ask the agent.
+- [x] Claude Code: Write README.md with the judge instructions: install, open, load sample, try rain, approve, ask the agent.
 
 ## Phase 7: Video and screenshots (1:15 to 2:15 PM)
 
