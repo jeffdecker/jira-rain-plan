@@ -131,6 +131,27 @@ function describeSchedule(projectKey, schedule) {
   };
 }
 
+/**
+ * What applying a plan will change, in one line. Before an UPDATE action runs, Rovo shows its inputs to the user and
+ * asks them to confirm. A plan ID alone means nothing to a person, so this line is an input
+ * too. The AI model copies it, and matchesPlan() checks the copy.
+ */
+function summarize(moves, schedule) {
+  const scenes = new Map(schedule.scenes.map((scene) => [scene.id, scene]));
+  return moves
+    .map(({ id, fromDate, toDate }) => {
+      const { sceneNumber, title } = scenes.get(id);
+      return `Scene ${sceneNumber} (${title}): ${formatDay(fromDate)} to ${formatDay(toDate)}`;
+    })
+    .join('; ');
+}
+
+/** Compares letters and digits only, since a model may change quotes, spaces or dashes. */
+function matchesPlan(changes, expected) {
+  const plain = (text) => text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  return plain(changes) === plain(expected);
+}
+
 /** @param schedule the one the plan was made from, which names the scenes in the plan */
 function describePlan(projectKey, plan, schedule) {
   const scenes = new Map(schedule.scenes.map((scene) => [scene.id, scene]));
@@ -149,7 +170,7 @@ function describePlan(projectKey, plan, schedule) {
   return {
     projectKey,
     // A plan with no moves has nothing to apply, so it is given no ID.
-    ...(moves.length > 0 && { planId: plan.planId }),
+    ...(moves.length > 0 && { planId: plan.planId, changes: summarize(plan.moves, schedule) }),
     status:
       moves.length > 0
         ? 'Nothing has been saved to Jira yet. Show this plan and ask the user whether to apply it.'
@@ -172,13 +193,13 @@ function describePlan(projectKey, plan, schedule) {
 function describeApplied({ schedule, updated, failed }) {
   const byKey = new Map(schedule.scenes.map((scene) => [scene.key, scene]));
   const list = (keys) => keys.map((key) => byKey.get(key)).map((scene) => ({ ...label(scene), ...dated(scene.shootDate) }));
-  let message = 
+  let message =
     'Every scene that the plan moves is now on its new shoot date in Jira. Any unscheduled scenes keep their ' +
     'old date and still need a decision.';
   if (failed.length > 0) {
     message =
       `Only part of the plan was applied: ${updated.length} scene(s) are on their new date and ${failed.length} are not. ` +
-      'Tell the user both lists. To retry, ask the user first, then apply the same plan ID again.';
+      'Tell the user both lists. To retry, ask the user first, then apply the same plan ID and changes again.';
   } else if (updated.length === 0) {
     message = 'This plan moves no scenes, so nothing changed.';
   }
@@ -236,7 +257,15 @@ export function createActions(deps = defaultDeps) {
         const accountId = accountFrom(context);
         const planId = readText(payload?.planId, 'planId');
         // The project comes from the saved plan, never from the chat.
-        const { projectId } = await findOwnPlan(accountId, planId, deps);
+        const { projectId, moves, baseSchedule } = await findOwnPlan(accountId, planId, deps);
+        // The user confirmed the text, not the ID, so the text has to describe this plan.
+        const expected = summarize(moves, baseSchedule);
+        if (!matchesPlan(readText(payload?.changes, 'changes'), expected)) {
+          throw invalid(
+            'Nothing was changed, because the summary shown to the user did not match the plan. Show the user this ' +
+              `summary and ask again. Then copy it exactly into changes: ${expected}`,
+          );
+        }
         return describeApplied(await applyPlan({ projectId, accountId }, { planId }, withDeadline(deps)));
       }),
   };

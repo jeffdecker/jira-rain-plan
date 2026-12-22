@@ -20,8 +20,14 @@ async function world({ load = true } = {}) {
   w.jira.calls.length = 0;
   w.actions = createActions(w.deps);
   w.get = (payload = { projectKey: 'RAIN' }, context = who) => w.actions.getScheduleAction(payload, context);
-  w.plan = (payload = RAIN, context = who) => w.actions.simulateDisruptionAction(payload, context);
-  w.approve = (planId, context = who) => w.actions.applyPlanAction({ planId }, context);
+  // Like the agent, approve() sends the summary that came with the last plan.
+  let changes;
+  w.plan = async (payload = RAIN, context = who) => {
+    const result = await w.actions.simulateDisruptionAction(payload, context);
+    changes = result.changes;
+    return result;
+  };
+  w.approve = (planId, context = who) => w.actions.applyPlanAction({ planId, changes }, context);
   return w;
 }
 
@@ -179,6 +185,24 @@ test('an approved plan is applied', async () => {
   assert.deepEqual(result.updated.map((s) => [s.sceneNumber, s.date]), moves.map((m) => [m.sceneNumber, m.to.date]));
   assert.deepEqual(result.notUpdated, []);
   assert.equal(w.jira.scene(10).property.shootDate, moves[0].to.date);
+});
+
+test('the text the user confirms has to describe the plan', async () => {
+  const w = await world();
+  const { planId, changes } = await w.plan();
+  assert.equal(changes, 'Scene 10 (Park run): Thu Dec 31 to Mon Dec 28; Scene 11 (Bench talk): Thu Dec 31 to Tue Dec 29');
+
+  const send = (text) => w.actions.applyPlanAction({ planId, changes: text }, who);
+  const wrong = [undefined, '', 'Scene 10 moves', changes.replace('Mon Dec 28', 'Fri Jan 1'), changes.split(';')[0]];
+  for (const text of wrong) {
+    const result = await send(text);
+    assert.equal(result.ok, false);
+    assert.ok(result.message.includes(changes), 'the refusal gives the right text');
+  }
+  assert.equal(w.jira.writes().length, 0);
+
+  // A model may change the punctuation. That does not change what the user read.
+  assert.equal((await send(` ${changes.replaceAll(';', '\n-').replaceAll('(', '“').replaceAll(')', '”')} `)).ok, true);
 });
 
 test("another user's, an expired and an unknown plan are refused", async () => {
