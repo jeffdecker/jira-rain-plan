@@ -245,8 +245,10 @@ async function restoreScenes(existing, sample, jira) {
       failures += 1;
       return;
     }
+    // The title is part of what Reset restores, so a failure counts. The due date does not.
     if (issue.fields.summary !== original.title) {
-      await jira.tryEditIssue(String(issue.id), { fields: { summary: original.title } });
+      const renamed = await jira.tryEditIssue(String(issue.id), { fields: { summary: original.title } });
+      if (!renamed) failures += 1;
     }
     if (issue.fields.duedate !== original.shootDate) {
       await jira.tryEditIssue(String(issue.id), { fields: { duedate: original.shootDate } });

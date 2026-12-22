@@ -174,6 +174,8 @@ test('a change that Jira saved but reported as failed counts as done', async () 
 
   assert.deepEqual(result.failed, []);
   assert.deepEqual(result.updated, keysOf(world, 10, 11));
+  assert.equal(world.jira.scene(10).duedate, DAYS[0]);
+  assert.equal(world.jira.scene(11).duedate, DAYS[1]);
 });
 
 test('a due date that cannot be set is not a failed scene', async () => {

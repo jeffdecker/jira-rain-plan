@@ -222,3 +222,31 @@ test('reset skips an issue that search still lists although its label was remove
   assert.equal(stray.summary, 'No longer a sample');
   assert.equal(stray.property.shootDate, DAYS[0]);
 });
+
+test('a free low lock number does not let a second caller in beside a held one', async () => {
+  const world = setup();
+  // Another call holds number 1, and storage has since deleted the stale number 0.
+  await world.kvs.set(`lock:${PROJECT}:1`, { at: world.time });
+
+  const result = await world.load();
+
+  assert.match(result.error.message, /already being updated/);
+  assert.equal(world.jira.writes().length, 0);
+  assert.deepEqual([...world.kvs.data.keys()], [`lock:${PROJECT}:1`]);
+});
+
+test('reset reports a title that could not be restored', async () => {
+  const world = setup();
+  await world.load();
+  world.jira.scene(10).summary = 'Renamed';
+  world.jira.intercept = (call) => {
+    if (call.method === 'PUT' && call.body.fields?.summary) return reply(400);
+  };
+
+  const failed = await world.load({ reset: true });
+  assert.match(failed.error.message, /1 sample scene\(s\) couldn't be reset/);
+
+  world.jira.intercept = null;
+  assert.equal((await world.load({ reset: true })).ok, true);
+  assert.equal(world.jira.scene(10).summary, 'Park run');
+});

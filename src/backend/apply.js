@@ -33,6 +33,11 @@ async function loadPlan(actor, planId, { kvs, now }) {
   return saved;
 }
 
+/** The due date is a convenience copy. A project may not allow it, and that is fine. */
+async function setDueDate(jira, move) {
+  if (!jira.isOutOfTime()) await jira.tryEditIssue(move.id, { fields: { duedate: move.toDate } });
+}
+
 /** The schedule as it will be once the given moves have been made. */
 function withMoves(schedule, moves) {
   const dates = new Map(moves.map((move) => [move.id, move.toDate]));
@@ -91,8 +96,7 @@ async function apply(actor, planId, jira, deps) {
       return;
     }
     written.add(move.id);
-    // The due date is a convenience copy. A project may not allow it, and that is fine.
-    if (!jira.isOutOfTime()) await jira.tryEditIssue(move.id, { fields: { duedate: move.toDate } });
+    await setDueDate(jira, move);
   });
 
   // A request can fail on the way back although Jira saved the change, so check.
@@ -101,7 +105,12 @@ async function apply(actor, planId, jira, deps) {
       const after = await readCompleteShoot(actor.projectId, jira, deps);
       for (const scene of after.schedule.scenes) {
         const move = pending.find((m) => m.id === scene.id);
-        if (move && scene.shootDate === move.toDate) written.add(move.id);
+        if (move && !written.has(move.id) && scene.shootDate === move.toDate) {
+          written.add(move.id);
+          // Its worker stopped at the error. This is the only chance: a later Approve
+          // treats the scene as done.
+          await setDueDate(jira, move);
+        }
       }
     } catch {
       console.warn('Could not check the failed scenes');
