@@ -1,5 +1,6 @@
 import React from 'react';
 import { formatDay } from '../../../src/shared/dates.js';
+import AskAgent from './components/AskAgent.jsx';
 import DayColumn from './components/DayColumn.jsx';
 import DisruptionControls from './components/DisruptionControls.jsx';
 import Notice from './components/Notice.jsx';
@@ -61,7 +62,12 @@ export default function App() {
             </p>
           )}
         </div>
-        {hasScenes && <ResetSample busy={busy} onReset={() => board.loadSample(true)} />}
+        {hasScenes && (
+          <div className="page__actions">
+            <AskAgent />
+            <ResetSample busy={busy} onReset={() => board.loadSample(true)} />
+          </div>
+        )}
       </header>
 
       {loadFailed}
