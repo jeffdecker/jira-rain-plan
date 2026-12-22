@@ -13,6 +13,9 @@ export const RESOLVERS = Object.freeze({
   applyPlan: 'applyPlan',
 });
 
+/** The rovo:agent in manifest.yml. The board needs both to open Rovo chat with our agent. */
+export const AGENT = Object.freeze({ key: 'rain-plan-agent', name: 'Rain Plan' });
+
 /** Issue property that holds a scene's details. Its shootDate is the source of truth. */
 export const SCENE_PROPERTY_KEY = 'rain-plan-scene';
 

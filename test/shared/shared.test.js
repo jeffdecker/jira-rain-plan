@@ -1,11 +1,18 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { MAX_MINUTES_PER_DAY } from '../../src/shared/contracts.js';
+import { AGENT, MAX_MINUTES_PER_DAY } from '../../src/shared/contracts.js';
 import { addDays, formatDay, isValidDate, nextMonday } from '../../src/shared/dates.js';
 import { fingerprintSchedule } from '../../src/shared/fingerprint.js';
 import { buildSampleShoot } from '../../src/shared/sample-shoot.js';
 
 const MONDAY = '2026-12-28';
+
+test('the board opens the agent that the manifest defines', () => {
+  const manifest = readFileSync(new URL('../../manifest.yml', import.meta.url), 'utf8');
+  const [, key, name] = manifest.match(/rovo:agent:\s+- key: (.+)\s+name: (.+)/);
+  assert.deepEqual({ ...AGENT }, { key, name });
+});
 
 test('dates stay on the right day across a year end', () => {
   assert.equal(addDays('2026-12-31', 1), '2027-01-01');

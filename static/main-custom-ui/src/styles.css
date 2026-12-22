@@ -67,6 +67,13 @@ li + li { margin-top: 0; }
   align-items: flex-start;
   gap: 12px;
 }
+.page__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px;
+}
+.ask-agent .hint { max-width: 280px; margin-top: 6px; }
 .page__header p,
 .hint,
 .empty p { color: var(--muted); }
