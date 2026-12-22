@@ -81,3 +81,7 @@ Build before every `forge deploy`, because Forge uploads the built board and doe
 | `test` | Automated tests |
 
 [APP_PLAN.md](APP_PLAN.md) is the specification, and [CONTRACTS.md](CONTRACTS.md) describes how the parts talk to each other.
+
+## License
+
+[MIT](LICENSE). Copyright (c) 2026 Jeff Decker.

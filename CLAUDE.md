@@ -19,7 +19,7 @@ APP_PLAN.md is the specification. CHECKLIST.md is the task list. CONTRACTS.md de
 - Use one scheduling engine for the board and the agent, so that they cannot give different answers.
 - The app makes no external network calls and no Forge LLM calls.
 - Only an explicit approval writes to Jira.
-- Do not list the app on the Marketplace today and do not add a license to the manifest. Either one prevents sharing by installation link, which judges need.
+- Do not list the app on the Marketplace before judging ends on February 3, 2027, and do not add a license to the manifest. Either one prevents sharing by installation link, which judges need. The code itself is open source under the MIT license (the LICENSE file), at the user's request. The user owns the code and any future Marketplace listing.
 - Rain Plan adds to Jira and does not replace parts of it. People create, name and date scenes as ordinary tickets, and the due date is the shoot day. The Rain Plan tab only moves scenes. (The user's decision, December 22.)
 
 ## Ideas ruled out

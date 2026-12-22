@@ -1,6 +1,7 @@
 {
   "name": "main-custom-ui-frontend",
   "private": true,
+  "license": "MIT",
   "scripts": {
     "dev": "vite",
     "build": "vite build",

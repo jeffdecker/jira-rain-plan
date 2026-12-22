@@ -1,6 +1,7 @@
 {
   "name": "rain-plan",
   "private": true,
+  "license": "MIT",
   "scripts": {
     "test": "node --test",
     "build": "npm --prefix static/main-custom-ui run build"
