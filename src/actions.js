@@ -55,7 +55,7 @@ async function actorFor(payload, context, deps) {
   const accountId = accountFrom(context);
   const viewing = payload?.context?.jira;
   const reference = readText(payload?.projectKey, 'projectKey') || viewing?.projectKey || viewing?.projectId;
-  if (!reference) throw invalid('Ask the user which Jira project (space) to use, then give its key, such as RAIN.');
+  if (!reference) throw invalid('No project is open. Ask the user which Jira project (space) to use, and wait for the answer. Do not guess.');
   const project = await findProject(reference, createJira(deps));
   return { projectId: project.id, projectKey: project.key, accountId };
 }

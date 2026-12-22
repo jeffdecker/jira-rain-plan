@@ -19,7 +19,7 @@ export async function findProject(idOrKey, jira) {
   if (!PROJECT_KEY.test(reference) && !PROJECT_ID.test(reference)) {
     throw new AppError(
       ERRORS.INVALID_INPUT,
-      'That is not a Jira project key. Use the short key, such as RAIN, not the project name.',
+      'That is not a Jira project key. Use the short key that every issue key in the project starts with, not the project name.',
     );
   }
   return jira.getProject(reference);
