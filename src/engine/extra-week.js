@@ -7,8 +7,11 @@ export function extraWeekDays(schedule) {
 
 /**
  * Plans in two steps when the user allows an extra week. First the current shoot days, exactly
- * as without one. Then only the scenes that fit nowhere are offered the new days. Planning
+ * as without one. The new days are opened only if some scene still fits nowhere. Planning
  * everything at once could send a scene to the new week although it fits in this one.
+ *
+ * The second step may also move a scene that has a day, but only to make room for one that
+ * would otherwise have none. That is the usual rule: fewest unscheduled scenes comes first.
  *
  * @param engine planReschedule, passed in so that tests can replace it
  * @returns {import('../shared/contracts.js').PlanResult & {addedDays: string[]}} addedDays

@@ -332,3 +332,10 @@ test('dates in the extra week are refused unless it is allowed', async () => {
   assert.equal((await world.simulate({ castOut })).error?.code, 'INVALID_INPUT');
   assert.equal((await world.simulate({ castOut, extraWeek: true })).ok, true);
 });
+
+test('an added day stays a shoot day after its scenes are moved away in Jira', async () => {
+  const { world, plan } = await juryDuty();
+  await world.apply(plan.planId);
+  for (const move of plan.moves) world.jira.scene(move.sceneNumber).property.shootDate = DAYS[0];
+  assert.deepEqual((await world.read()).schedule.days, [...DAYS, ...plan.addedDays]);
+});

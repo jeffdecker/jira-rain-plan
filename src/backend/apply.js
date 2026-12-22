@@ -135,6 +135,14 @@ async function apply(actor, planId, jira, deps) {
   // It is calculated from what we wrote, never from a fresh read: that would also accept
   // somebody else's edit.
   const applied = withMoves(schedule, pending.filter((move) => written.has(move.id)));
+  if (applied.days.length > schedule.days.length) {
+    try {
+      // Days that the plan added are shoot days now, even if their scenes move away later.
+      await saveShootRecord(actor.projectId, { ...record, days: applied.days }, deps);
+    } catch {
+      console.warn('Could not save the added shoot days');
+    }
+  }
   try {
     await deps.kvs.set(
       storageKeys.plan(planId),

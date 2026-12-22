@@ -79,3 +79,22 @@ test('absences in the extra week count, and a scene that is too long stays unsch
   assert.deepEqual(result.unscheduled.map((entry) => entry.sceneNumber), [1]);
   assert.deepEqual(result.addedDays, []);
 });
+
+test('a scene with a day moves to the extra week only to make room for one without', () => {
+  const [first, second] = ['2026-12-28', '2026-12-29'];
+  const scene = (sceneNumber, name, minutes, shootDate) => ({
+    id: String(sceneNumber), key: `RAIN-${sceneNumber}`, title: 'Test', sceneNumber, cast: [name],
+    location: 'Cafe', setting: 'INT', time: 'DAY', minutes, shootDate,
+  });
+  const schedule = { days: [first, second], castUnavailable: [], scenes: [scene(1, 'Ann', 300, first), scene(2, 'Bob', 600, second)] };
+  // Ann can only do the second day, which Bob's scene fills. Bob is free in the extra week.
+  const away = [first, ...extraWeekDays(schedule)].map((date) => ({ name: 'Ann', date }));
+  const disruption = { rainDates: [], castOut: [...away, { name: 'Bob', date: first }] };
+
+  assert.equal(planReschedule(schedule, disruption).unscheduled.length, 1);
+  const result = plan(disruption, schedule);
+  assert.deepEqual(result.unscheduled, []);
+  assert.deepEqual(result.moves.map((move) => move.toDate), [second, '2026-12-30']);
+  assert.match(result.moves[1].reasonText, /make room for scene 1/);
+  assertValid(schedule, disruption, result);
+});
