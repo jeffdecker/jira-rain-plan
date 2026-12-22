@@ -10,62 +10,73 @@ Rain Plan
 
 Rain on Thursday? Rain Plan reworks your video shoot inside Jira, moves as few scenes as it can, explains every move, and changes nothing until you approve.
 
+## About the project
+
+Paste everything between the two lines into the field. It uses Devpost's Markdown and LaTeX.
+
+---
+
 ## Inspiration
 
-A video shoot depends on the weather, the cast, the locations and the hours in a day. When one of them fails, a producer has to check every scene by hand and then tell everyone what moved.
+A video shoot depends on the weather, the cast, the locations and the hours in a day. When one of them fails, a producer has to check every remaining scene by hand, then tell everyone what moved.
 
-Dedicated scheduling software exists for large film crews. We built Rain Plan for in-house video teams and agencies that already plan their work in Jira.
+Large film crews often have dedicated scheduling software. In-house video teams and agencies may already plan their work in Jira, so I wanted the answer to be there too: it's going to rain on Thursday, so what do we shoot, and when?
 
 ## What it does
 
-Rain Plan adds a stripboard, the film industry's traditional scheduling board, to a Jira space. Each column is a shoot day and each strip is a scene.
+Rain Plan adds a stripboard, the film industry's traditional scheduling board, to a Jira space. Each column is a shoot day, and each strip is a scene.
 
-- **Mark what went wrong.** Pick a rained-out day, or a cast member who is out.
-- **See a plan with reasons.** The board shows which scenes can no longer shoot, where each one moves and why. It checks cast availability and a limit of 600 planned minutes a day, and it looks for the plan that moves the fewest scenes.
-- **Approve or discard.** Jira changes only after you approve. If the schedule changed in the meantime, Rain Plan refuses the old plan.
-- **Add a week.** If some scenes fit nowhere, the plan can use the next five weekdays.
-- **Ask in plain language.** The Rain Plan agent in Rovo answers questions such as "What if Maya is out Wednesday?" with the plan the board would give. Before it applies one, a card lists every move for you to confirm.
+- **Mark what went wrong:** a rained-out day, or a cast member who is out.
+- **See a plan with reasons:** which scenes can't shoot, where each one moves, and why.
+- **Approve or discard:** Jira changes only after you approve. If the schedule changed in the meantime, the old plan is refused.
+- **Add a week:** if some scenes fit nowhere, the plan can use the next five weekdays.
+- **Ask the Rovo agent:** "What if Maya is out Wednesday?" gets the same plan that the board would give.
 
-It adds to Jira instead of replacing it. A scene is an ordinary ticket, and its due date is the shoot day. A "Scene details" section on the ticket holds the cast, location and length. Change a due date anywhere in Jira, and the board follows within seconds.
+Scenes are ordinary Jira tickets, and the due date is the shoot day. Change it anywhere in Jira, and the board follows within seconds.
 
-## How we built it
+## How I built it
 
-Rain Plan is built entirely on Atlassian Forge and makes no calls to outside services.
+Rain Plan runs entirely on Atlassian Forge and calls no outside services.
 
-- **`jira:projectPage`** holds the board, built with Custom UI and React.
-- **`jira:issueContext`** adds Scene details to every ticket, built with UI Kit.
-- **`rovo:agent`** and three **`action`** modules get the schedule, simulate a disruption and apply an approved plan.
-- **Jira's REST API** is called as the current user, so Jira's own permissions apply.
-- **Forge storage** keeps the proposed plans and the list of issues in the shoot.
+- `jira:projectPage` holds the board, built with Custom UI and React.
+- `jira:issueContext` adds a "Scene details" section to every ticket, built with UI Kit.
+- `rovo:agent` and three `action` modules read the schedule, simulate a disruption and apply an approved plan.
+- Forge storage keeps the proposed plans and the list of issues in the shoot.
+- Jira's REST API is called as the current user, so Jira's own permissions apply.
 
-The scheduling engine is a branch-and-bound search in plain JavaScript. The board and the agent share it, so the agent never works out a schedule itself. We compared it with a brute-force solver on 2,000 random schedules, and the results matched. The project has 120 automated tests.
+The board and the agent share one scheduling engine, a branch-and-bound search in plain JavaScript. A plan is valid only if no outdoor scene is on a rained-out day, everyone in a scene is available, and each day \\(d\\) stays within ten hours:
 
-We built the app with Claude Code as a coding agent.
+$$\sum_{s \,\in\, S_d} \text{minutes}(s) \le 600$$
 
-## Challenges we ran into
+Here \\(S_d\\) is the set of scenes on day \\(d\\). Among valid plans, the engine compares these three numbers in order, and smaller is better:
 
-- **Keeping the agent honest.** The agent has to explain a plan without inventing one, and must not treat "what if" as approval. All its facts come from the actions, and it applies only a saved plan whose list of moves matches what the user was shown.
-- **Adding to Jira, not rebuilding it.** Our first version had its own form for scenes. It copied what Jira tickets already do, so we removed it and made the due date the shoot day.
-- **When nothing fits.** An actor with a full week of jury duty left eight scenes with no day. That led to the option to add a week.
+$$(\text{unscheduled scenes},\ \text{moved scenes},\ \text{locations per day, added up})$$
 
-## Accomplishments that we're proud of
+So it places as many scenes as it can, then moves as few as it can, then avoids extra location changes. Any remaining ties go to the earliest dates, so the same question always gets the same plan. If a search is too large to finish, the app says "Best plan found" instead of claiming the fewest moves.
 
-- The board and the agent cannot give different schedules, because they run the same code.
-- Every move has a reason that a producer can read.
-- It went from an empty project to a working app in one day.
+I checked the engine against a brute-force solver on 2,000 random schedules, and the results matched. The project has 120 automated tests. I built it with Claude Code as a coding agent.
 
-## What we learned
+## Challenges I faced
 
-- Forge can connect a page, a ticket section and a Rovo agent to one backend.
-- An agent is easier to trust when it reports a tested result than when it reasons its way to one.
+- **Keeping the agent honest.** It must not invent a schedule or treat "what if" as approval. Every fact comes from the shared engine, and Rovo shows a card listing each move before anything is saved.
+- **Adding to Jira, not rebuilding it.** An early version had its own form for scenes. It copied what Jira tickets already do, so I removed it and made the due date the shoot day.
+- **When nothing fits.** I tested an actor with jury duty all week, and eight scenes had no day. That led to the option to add a week.
 
-## What's next for Rain Plan
+## What I learned
 
-- A Scene ticket type with real Jira fields, so that cast and location appear in search and on Jira's own board.
+- One Forge backend can serve a page, a ticket section and a Rovo agent.
+- An agent is easier to trust when it reports a tested result than when it works out its own.
+- The best feature is sometimes the one you delete, because the host product already has it.
+
+## What's next
+
+- A Scene ticket type with real Jira fields, so that cast and location appear in search.
 - Skipping shoot days that have already passed.
-- Live weather forecasts, travel time and crew rest.
+- Live weather, travel time and crew rest.
 
-**Current limits:** Rain Plan does not account for travel time, crew rest between days, equipment or live weather. It does not know who is available on added days. It also does not check today's date, so once a shoot is under way it could suggest a day that has passed.
+**Current limits:** Rain Plan does not account for travel time, crew rest, equipment or live weather. It does not know who is available on added days. It does not check today's date, so once a shoot is under way it could suggest a day that has passed.
+
+---
 
 ## Built with
 
