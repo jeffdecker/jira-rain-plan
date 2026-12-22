@@ -1,0 +1,11 @@
+node_modules/
+.idea/
+
+/.forge/
+
+# Custom UI build output (rebuilt before every deploy)
+static/*/build/
+
+# Secrets and local environment
+.env
+.env.*
