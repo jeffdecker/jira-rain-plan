@@ -1,6 +1,6 @@
 /** Small pure helpers that turn a schedule and a plan into what the screen shows. */
 import { REASONS } from '../../../../src/shared/contracts.js';
-import { formatDay } from '../../../../src/shared/dates.js';
+import { formatDay, mondayOf } from '../../../../src/shared/dates.js';
 
 /** "EXT DAY" and so on. Printed on every strip so that color is not the only signal. */
 export const sceneType = (scene) => `${scene.setting} ${scene.time}`;
@@ -73,4 +73,20 @@ export function buildColumns(schedule, plan) {
       .map((s) => ({ id: s.id, sceneNumber: s.sceneNumber, toDate: moves.get(s.id)?.toDate })),
     unavailable: schedule.castUnavailable.filter((c) => c.date === date).map((c) => c.name),
   }));
+}
+
+/**
+ * Splits the board's columns into calendar weeks, because it shows one week at a time.
+ * "arriving" counts the scenes that a proposed plan moves into the week from another one.
+ */
+export function groupByWeek(columns) {
+  const weeks = new Map();
+  for (const column of columns) {
+    const monday = mondayOf(column.date);
+    if (!weeks.has(monday)) weeks.set(monday, { monday, columns: [], arriving: 0 });
+    const week = weeks.get(monday);
+    week.columns.push(column);
+    week.arriving += column.scenes.filter((scene) => scene.move && mondayOf(scene.move.fromDate) !== monday).length;
+  }
+  return [...weeks.values()];
 }

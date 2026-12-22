@@ -29,6 +29,9 @@ export function nextMonday(date) {
   return addDays(date, (8 - weekday) % 7 || 7);
 }
 
+/** The Monday of the week that a date is in. Weeks run from Monday to Sunday. */
+export const mondayOf = (date) => addDays(nextMonday(date), -7);
+
 /** The next weekdays after a date. nextWeekdays('2027-01-01', 2) is Mon Jan 4 and Tue Jan 5. */
 export function nextWeekdays(date, count) {
   const found = [];

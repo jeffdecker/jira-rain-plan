@@ -57,6 +57,7 @@ Every expected failure returns `{ ok: false, error: { code, message } }`. `messa
 - **Extra week:** only when the user asks for it. With `extraWeek: true`, scenes that fit on no current shoot day can use the five weekdays after the last one. The current days are always planned first (`src/engine/extra-week.js`). `plan.addedDays` lists the new days that the plan uses. They become shoot days when the plan is approved. Nobody's availability on them is known, so the board and the agent must say so.
 - **`applyPlan`:** the only resolver that applies a plan. `updated` and `failed` are lists of issue keys. If `failed` is not empty, the board offers a retry that calls `applyPlan` with the same `planId`.
 - **Staying up to date:** the board calls `getSchedule` every 5 seconds while its tab is visible, and shows what changed. It never swaps an open proposal: it says that the schedule changed and offers a reload.
+- **One week at a time:** the board shows one calendar week, with arrows to move between weeks. If a proposal moves scenes into a week that is not on screen, it says so.
 - **Discard:** happens only in the board. The saved plan expires by itself.
 - **Unscheduled scenes:** Approve does not change them in Jira. The board must say that they keep their old date and still need a decision.
 

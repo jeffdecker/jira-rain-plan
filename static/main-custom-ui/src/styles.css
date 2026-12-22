@@ -233,6 +233,11 @@ legend {
 @keyframes spin { to { transform: rotate(360deg); } }
 
 /* Stripboard */
+.week-nav { display: flex; align-items: center; gap: 8px; margin-left: 8px; font-weight: 700; }
+.week-nav__arrow { min-width: 34px; padding: 4px 8px; }
+.week-nav__arrow[aria-disabled='true'],
+.week-nav__arrow[aria-disabled='true']:hover { opacity: 0.4; border-color: var(--line); cursor: default; }
+.week-nav__hint { color: var(--accent); }
 .board-head { align-items: center; margin-bottom: -6px; }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; color: var(--muted); font-size: 12px; }
 .legend li { display: flex; align-items: center; gap: 5px; }
@@ -241,6 +246,8 @@ legend {
 .board {
   position: relative; /* keeps the hidden labels in off-screen days from widening the page */
   display: grid;
+  /* Five columns even in a week with fewer shoot days, so that days keep their width. */
+  grid-template-columns: repeat(5, minmax(180px, 1fr));
   grid-auto-flow: column;
   grid-auto-columns: minmax(180px, 1fr);
   gap: 10px;
