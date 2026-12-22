@@ -231,6 +231,7 @@ legend {
 .legend__swatch { width: 14px; height: 14px; border-radius: 3px; }
 
 .board {
+  position: relative; /* keeps the hidden labels in off-screen days from widening the page */
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(180px, 1fr);

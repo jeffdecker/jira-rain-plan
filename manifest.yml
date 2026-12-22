@@ -7,6 +7,8 @@ modules:
       resolver:
         function: board-resolver
       title: Rain Plan
+      # The board has its own title. The default layout would add a second one above it.
+      layout: blank
   # The Rovo agent. It answers in Rovo chat, and gets every scheduling fact from the actions.
   rovo:agent:
     - key: rain-plan-agent
