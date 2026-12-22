@@ -249,6 +249,7 @@ legend {
 .legend li { display: flex; align-items: center; gap: 5px; }
 .legend__swatch { width: 14px; height: 14px; border-radius: 3px; }
 
+.board__empty { grid-column: 1 / -1; margin: 0; padding: 48px 16px; text-align: center; color: var(--muted); }
 .board {
   position: relative; /* keeps the hidden labels in off-screen days from widening the page */
   display: grid;

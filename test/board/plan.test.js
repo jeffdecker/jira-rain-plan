@@ -31,6 +31,14 @@ test('the board has one page per week, and counts the scenes that change week', 
   assert.deepEqual(groupByWeek([]), []);
 });
 
+test('weeks without shoot days are kept, so that week numbers follow the calendar', () => {
+  const columns = ['2026-12-28', '2027-01-01', '2027-01-13', '2027-02-03'].map((date) => ({ date, scenes: [] }));
+  assert.deepEqual(
+    groupByWeek(columns).map((week) => [week.monday, week.columns.length]),
+    [['2026-12-28', 2], ['2027-01-04', 0], ['2027-01-11', 1], ['2027-01-18', 0], ['2027-01-25', 0], ['2027-02-01', 1]],
+  );
+});
+
 test('dates are shown five at a time', () => {
   const sizes = (length) => inPages(Array.from({ length }, (_, i) => i), 5).map((page) => page.length);
   assert.deepEqual([0, 4, 5, 6, 12].map(sizes), [[0], [4], [5], [5, 1], [5, 5, 2]]);
