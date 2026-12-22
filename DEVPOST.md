@@ -85,7 +85,7 @@ atlassian-forge, jira, rovo, javascript, react, vite, node.js, custom-ui, ui-kit
 ## Category and bonus
 
 - **Category:** Apps for Specialized Industries (film and video production).
-- **Bonus:** Best Agents. Select it only if the agent works in production. Modules used: `rovo:agent` and `action`.
+- **Bonus:** Best Agents. Select it: the agent passed its test in production. Modules used: `rovo:agent` and `action`.
 
 ## Links
 
