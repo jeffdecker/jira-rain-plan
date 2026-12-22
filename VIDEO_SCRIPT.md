@@ -4,10 +4,10 @@ About 2 minutes 30 seconds. Every date and move below comes from the sample shoo
 
 ## Before you record
 
-1. Use the production app, on the site where you installed it from the link. Its tab has no "Dev" label.
-2. Load the sample shoot in an empty space, or select **Reset sample shoot**. The board should show one week, Mon Dec 28 to Fri Jan 1, with 14 scenes. If it shows more weeks, take your own tickets out of the shoot, then reset again.
+1. Use the production app on the demo site. Its tab has no "Dev" label.
+2. Load the sample shoot in a new, empty space. **Reset sample shoot** also works, but it leaves the comments from earlier tests on the tickets. The board should show one week, Mon Dec 28 to Fri Jan 1, with 14 scenes. If it shows more weeks, take your own tickets out of the shoot, then reset again.
 3. Close other tabs and hide bookmarks and notifications. Check that no private names, email addresses or other sites show.
-4. Practice once from start to finish, then reset the sample. Give the agent time to answer. You can cut the wait later.
+4. Practice once from start to finish, then load the sample in another new space for the real recording. Give the agent time to answer. You can cut the wait later.
 5. No music is needed. Do not add third-party logos.
 
 ## Script
