@@ -1,20 +1,15 @@
 import Resolver from '@forge/resolver';
-import { ERRORS, RESOLVERS } from './shared/contracts.js';
+import { createResolvers } from './backend/resolvers.js';
 
 /**
  * Backend entry point. manifest.yml points at "handler" below, and the board reaches each
- * function with invoke('<name>', payload).
- *
- * Placeholder: track C replaces these answers. The names, payloads and responses are fixed
- * by CONTRACTS.md.
+ * function with invoke('<name>', payload). CONTRACTS.md fixes the names, payloads and
+ * responses. The work is done in src/backend/.
  */
 const resolver = new Resolver();
 
-for (const name of Object.values(RESOLVERS)) {
-  resolver.define(name, () => ({
-    ok: false,
-    error: { code: ERRORS.NOT_READY, message: 'The schedule is not connected yet.' },
-  }));
+for (const [name, handle] of Object.entries(createResolvers())) {
+  resolver.define(name, handle);
 }
 
 export const handler = resolver.getDefinitions();
