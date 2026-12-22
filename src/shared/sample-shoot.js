@@ -24,6 +24,7 @@ const SCENES = [
   { sceneNumber: 13, title: 'Rooftop finale', setting: 'EXT', time: 'NIGHT', location: 'Rooftop', cast: ['Maya', 'Theo'], minutes: 180, day: 4 },
   { sceneNumber: 14, title: 'Street walk', setting: 'EXT', time: 'DAY', location: 'Street', cast: ['Priya'], minutes: 120, day: 4 },
 ];
+export const SAMPLE_SCENE_COUNT = SCENES.length;
 
 // Priya is unavailable on Wednesday. Sam is available only on Tuesday.
 const UNAVAILABLE = [

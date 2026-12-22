@@ -212,10 +212,11 @@ export function useBoard() {
    * Adds or changes a scene. Resolves with an error message for the form, or '' if it worked.
    * An open proposal was made for the old scenes, so it is planned again.
    */
-  const saveScene = async (scene, before) => {
+  const saveScene = async (input) => {
+    const { scene, before } = input;
     let problem = 'Rain Plan is busy. Try again in a moment.';
     await exclusive('scene', async () => {
-      const response = await backend.saveScene(scene, before);
+      const response = await backend.saveScene(input);
       problem = '';
       if (!response.ok) {
         problem =

@@ -3,6 +3,7 @@
  */
 import { ERRORS, MAX_MINUTES_PER_DAY, SCENE_PROPERTY_KEY } from '../shared/contracts.js';
 import { isValidDate } from '../shared/dates.js';
+import { SAMPLE_SCENE_COUNT } from '../shared/sample-shoot.js';
 import { createScenes, sceneRecord } from './create-scenes.js';
 import { defaultDeps } from './defaults.js';
 import { AppError, NO_PERMISSION_MESSAGE } from './errors.js';
@@ -68,8 +69,10 @@ const withDay = (days, date) => [...new Set([...days, date])].sort();
 
 /**
  * @param {{projectId: string, projectKey: string, accountId: string}} actor
- * @param {{scene: object, before?: object}} input "before" is the scene as the user saw it
- *   when they opened the form. Without it, a new scene is added.
+ * @param {{scene: object, before?: object, createId?: string, retry?: boolean}} input "before"
+ *   is the scene as the user saw it when they opened the form. Without it, a new scene is
+ *   added: createId is then a random ID that stays the same when the user tries again, and
+ *   retry says that an earlier attempt did not end well.
  * @returns {Promise<{schedule: object, key: string}>} key is the scene's Jira issue key
  */
 export async function saveScene(actor, input, deps = defaultDeps) {
@@ -84,28 +87,58 @@ export async function saveScene(actor, input, deps = defaultDeps) {
 
     const id = input?.before
       ? await editScene(actor.projectId, input.before, scene, shoot, jira, deps)
-      : await addScene(actor.projectId, scene, shoot, jira, deps);
+      : await addScene(actor.projectId, input, scene, shoot, jira, deps);
     const { schedule } = await readShoot(actor.projectId, jira, deps);
     return { schedule, key: schedule.scenes.find((s) => s.id === id)?.key ?? '' };
   });
 }
 
-async function addScene(projectId, scene, { schedule, record }, jira, deps) {
+/**
+ * Creates the issue and records its ID. Either the recording or the answer can fail after the
+ * issue exists. So the issue carries the form's createId, and a second attempt with the same
+ * ID finds that issue and finishes the work, instead of creating another one.
+ */
+async function addScene(projectId, { createId, retry }, scene, shoot, jira, deps) {
+  if (typeof createId !== 'string' || !/^[\w-]{8,64}$/.test(createId)) throw invalid('Close the form and open it again.');
+  const { schedule, record, issuesById } = shoot;
+  const isSame = (issue) => issue.properties?.[SCENE_PROPERTY_KEY]?.createId === createId;
+
+  const saved = schedule.scenes.find((s) => isSame(issuesById.get(s.id)));
+  // The user may have changed something in the form since the first attempt.
+  if (saved) return editScene(projectId, saved, scene, shoot, jira, deps);
+
   if (schedule.scenes.length >= MAX_SCENES) throw invalid(`A shoot can have at most ${MAX_SCENES} scenes.`);
-  const sceneNumber = Math.max(0, ...schedule.scenes.map((s) => s.sceneNumber)) + 1;
-  const { ids, finish } = await createScenes(projectId, [{ ...scene, sceneNumber, own: true }], jira);
-  // Save immediately: an issue that is not in the record would never appear on the board.
-  await saveShootRecord(
-    projectId,
-    {
-      // From the schedule, which is empty if the shoot has no scenes left. Then nothing of an
-      // earlier shoot should come back.
-      days: withDay(schedule.days, scene.shootDate),
-      castUnavailable: schedule.castUnavailable,
-      sceneIssueIds: [...record.sceneIssueIds, ...ids],
-    },
-    deps,
-  );
+  // The numbers of the sample scenes stay reserved, even for ones that were deleted: a reset
+  // finds out by number which of them it has to create again.
+  const reserved = schedule.scenes.some((s) => !s.own) ? SAMPLE_SCENE_COUNT : 0;
+  const sceneNumber = Math.max(reserved, ...schedule.scenes.map((s) => s.sceneNumber)) + 1;
+  const newScene = { ...scene, sceneNumber, own: true, createId };
+
+  const recordScene = async (id) =>
+    // Immediately: an issue that is not in the record never appears on the board.
+    saveShootRecord(
+      projectId,
+      {
+        // From the schedule, which is empty if the shoot has no scenes left. Then nothing of
+        // an earlier shoot should come back.
+        days: withDay(schedule.days, scene.shootDate),
+        castUnavailable: schedule.castUnavailable,
+        sceneIssueIds: [...record.sceneIssueIds, id],
+      },
+      deps,
+    );
+
+  const found = retry === true ? (await jira.fetchIssues(await jira.findRecentIssueIds(projectId))).find(isSame) : undefined;
+  if (found) {
+    const id = String(found.id);
+    await jira.setTitleAndScene(id, scene.title, sceneRecord(newScene));
+    await recordScene(id);
+    await jira.tryEditIssue(id, { fields: { duedate: scene.shootDate } });
+    return id;
+  }
+
+  const { ids, finish } = await createScenes(projectId, [newScene], jira);
+  await recordScene(ids[0]);
   await finish();
   return ids[0];
 }
@@ -113,8 +146,10 @@ async function addScene(projectId, scene, { schedule, record }, jira, deps) {
 async function editScene(projectId, before, scene, { schedule, record, issuesById }, jira, deps) {
   const current = schedule.scenes.find((s) => s.id === before?.id);
   if (!current) throw invalid('This scene is no longer part of the shoot. Close the form to see the current schedule.');
-  // Somebody else, or the agent, may have moved the scene while the form was open.
   const facts = (s) => JSON.stringify([s.title, sceneRecord(s)]);
+  // Already saved, by an earlier attempt whose answer got lost.
+  if (facts({ ...current, ...scene }) === facts(current)) return current.id;
+  // Somebody else, or the agent, may have moved the scene while the form was open.
   if (facts(before) !== facts(current)) {
     throw new AppError(
       ERRORS.SCHEDULE_CHANGED,
@@ -125,10 +160,9 @@ async function editScene(projectId, before, scene, { schedule, record, issuesByI
   // As in applyPlan: keep the day that the scene leaves, even if it is now empty.
   await saveShootRecord(projectId, { ...record, days: withDay(schedule.days, scene.shootDate) }, deps);
   const { title, ...details } = scene;
-  await jira.setSceneProperty(current.id, { ...issuesById.get(current.id).properties[SCENE_PROPERTY_KEY], ...details });
-  if (title !== current.title && !(await jira.tryEditIssue(current.id, { fields: { summary: title } }))) {
-    throw new AppError(ERRORS.JIRA_ERROR, 'The scene details were saved, but Jira did not accept the new title.');
-  }
+  const property = { ...issuesById.get(current.id).properties[SCENE_PROPERTY_KEY], ...details };
+  if (title === current.title) await jira.setSceneProperty(current.id, property);
+  else await jira.setTitleAndScene(current.id, title, property);
   if (scene.shootDate !== current.shootDate) {
     await jira.tryEditIssue(current.id, { fields: { duedate: scene.shootDate } });
   }

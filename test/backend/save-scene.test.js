@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { RESOLVERS, storageKeys } from '../../src/shared/contracts.js';
 import { planReschedule } from '../../src/engine/index.js';
-import { DAYS, PROJECT, setup } from './fakes.js';
+import { DAYS, PROJECT, reply, setup } from './fakes.js';
 
 const SCENE = {
   title: 'Night market', cast: ['Maya', 'Lee'], location: 'Market', setting: 'EXT', time: 'NIGHT', minutes: 120, shootDate: '2027-01-06',
@@ -14,7 +14,10 @@ async function world({ sample = true } = {}) {
   w.deps.engine = planReschedule;
   if (sample) await w.load();
   w.jira.calls.length = 0;
-  w.save = (scene, before) => w.call(RESOLVERS.saveScene, { scene: { ...SCENE, ...scene }, before });
+  let forms = 0;
+  // Every call is a newly opened form, unless "more" says otherwise.
+  w.save = (scene, before, more) =>
+    w.call(RESOLVERS.saveScene, { scene: { ...SCENE, ...scene }, before, createId: `form-id-${(forms += 1)}`, ...more });
   w.clear = () => w.call(RESOLVERS.removeMissingScenes);
   w.find = async (number) => (await w.read()).schedule.scenes.find((s) => s.sceneNumber === number);
   return w;
@@ -132,4 +135,69 @@ test('a shoot that lost all its scenes starts clean', async () => {
   const { schedule } = await w.save();
   assert.deepEqual([schedule.days, schedule.castUnavailable, schedule.scenes[0].sceneNumber], [['2027-01-06'], [], 1]);
   assert.deepEqual(w.kvs.data.get(storageKeys.shoot(PROJECT)).sceneIssueIds, [schedule.scenes[0].id]);
+});
+
+test('adding again after the record could not be saved finishes the first attempt', async () => {
+  const w = await world();
+  const { set } = w.kvs;
+  w.kvs.set = async (key, ...rest) => {
+    if (key === storageKeys.shoot(PROJECT)) throw new Error('storage is down');
+    return set(key, ...rest);
+  };
+  const form = { createId: 'the-same-form' };
+  assert.equal((await w.save({}, undefined, form)).ok, false);
+  assert.equal(w.jira.issues.size, 15, 'the issue exists, but is not in the shoot');
+
+  w.kvs.set = set;
+  const { ok, schedule } = await w.save({ title: 'Fish market', minutes: 90 }, undefined, { ...form, retry: true });
+  assert.equal(ok, true);
+  assert.equal(w.jira.issues.size, 15, 'no second issue');
+  const { title, minutes, sceneNumber } = schedule.scenes.at(-1);
+  assert.deepEqual([title, minutes, sceneNumber], ['Fish market', 90, 15], 'the latest form counts');
+});
+
+test('adding again after the answer got lost does not create a second issue', async () => {
+  const w = await world();
+  const form = { createId: 'the-same-form' };
+  let reads = 0;
+  // The second read of the scenes is the one after saving.
+  w.jira.intercept = (call) => (call.path.endsWith('/bulkfetch') && (reads += 1) === 2 ? reply(500) : undefined);
+  assert.equal((await w.save({}, undefined, form)).ok, false);
+  assert.equal(w.record().sceneIssueIds.length, 15);
+
+  w.jira.intercept = null;
+  assert.equal((await w.save({}, undefined, { ...form, retry: true })).schedule.scenes.length, 15);
+  assert.equal(w.jira.issues.size, 15);
+});
+
+test('a refused title saves nothing, and the same form can be saved again', async () => {
+  const w = await world();
+  const before = await w.find(4);
+  const change = { ...before, title: 'New title', minutes: 45 };
+  w.jira.intercept = (call) => (call.method === 'PUT' && call.body.fields?.summary ? reply(400) : undefined);
+  assert.equal((await w.save(change, before)).ok, false);
+  assert.deepEqual(await w.find(4), before);
+
+  w.jira.intercept = null;
+  assert.equal((await w.save(change, before)).ok, true);
+  assert.deepEqual(await w.find(4), change);
+  assert.equal((await w.save(change, before)).ok, true, 'saving once more is harmless');
+});
+
+test('added scenes never take the number of a deleted sample scene', async () => {
+  const w = await world();
+  w.jira.issues.delete(w.jira.scene(14).id);
+  await w.clear();
+  assert.equal((await w.save()).schedule.scenes.at(-1).sceneNumber, 15);
+  const { schedule } = await w.load({ reset: true });
+  assert.equal(schedule.scenes.length, 15);
+  assert.equal(schedule.scenes.find((s) => s.sceneNumber === 14).title, 'Street walk');
+});
+
+test('a new scene needs a form ID', async () => {
+  const w = await world();
+  for (const createId of [undefined, 5, 'short', 'has spaces in it']) {
+    assert.equal((await w.save({}, undefined, { createId })).error.code, 'INVALID_INPUT');
+  }
+  assert.equal(w.jira.writes().length, 0);
 });

@@ -90,6 +90,9 @@ export function fakeJira() {
       const project = jira.projects.find((p) => p.id === projectRef || p.key === projectRef);
       return project ? reply(200, project) : reply(404);
     }
+    if (path === '/rest/api/3/search/jql' && body.jql.includes('creator = currentUser()')) {
+      return reply(200, { issues: [...jira.issues.values()].filter((i) => !jira.hidden.has(i.id)).map(({ id }) => ({ id })) });
+    }
     if (path === '/rest/api/3/search/jql') {
       const projectId = body.jql.match(/^project = (\d+) /)[1];
       const found = [...jira.issues.values()].filter(
@@ -137,7 +140,10 @@ export function fakeJira() {
       if (!issue) return reply(404);
       if (!jira.canEdit) return reply(403);
       if (property) issue.property = body;
-      else Object.assign(issue, body.fields);
+      else {
+        Object.assign(issue, body.fields);
+        if (body.properties) issue.property = body.properties[0].value;
+      }
       return reply(204);
     }
     throw new Error(`The fake Jira has no ${method} ${path}`);

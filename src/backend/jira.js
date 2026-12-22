@@ -123,6 +123,13 @@ export function createJira({ requestJira, now, sleep, deadline = now() + TIME_BU
       return ids;
     },
 
+    /** IDs of issues that the current user created in the project in the last hour. */
+    async findRecentIssueIds(projectId) {
+      const jql = `project = ${projectId} AND creator = currentUser() AND created >= "-1h" ORDER BY created DESC`;
+      const page = await getJson(route`/rest/api/3/search/jql`, { method: 'POST', body: { jql, maxResults: 100 } });
+      return (page.issues ?? []).map((issue) => String(issue.id));
+    },
+
     /** The current user's permissions in the project, as { CREATE_ISSUES: true, ... }. */
     async getPermissions(projectId, keys) {
       const query = new URLSearchParams({ projectId, permissions: keys.join(',') });
@@ -169,6 +176,14 @@ export function createJira({ requestJira, now, sleep, deadline = now() + TIME_BU
         console.warn('Saving a scene failed with status', response.status);
         throw errorFor(response.status);
       }
+    },
+
+    /** Changes the title and the scene property in one request: both are saved, or neither. */
+    async setTitleAndScene(issueId, title, value) {
+      await call(route`/rest/api/3/issue/${issueId}`, {
+        method: 'PUT',
+        body: { fields: { summary: title }, properties: [{ key: SCENE_PROPERTY_KEY, value }] },
+      });
     },
 
     /**

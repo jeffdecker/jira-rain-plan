@@ -19,6 +19,9 @@ export default function SceneForm({ before, schedule, firstDate, busy, onSave, o
   );
   const [newNames, setNewNames] = useState('');
   const [problem, setProblem] = useState('');
+  // The same ID for every attempt, so that trying again cannot create a second issue.
+  const [createId] = useState(() => crypto.randomUUID());
+  const attempted = useRef(false);
   const box = useRef(null);
   const saving = busy === 'scene';
 
@@ -34,10 +37,11 @@ export default function SceneForm({ before, schedule, firstDate, busy, onSave, o
   const submit = async (event) => {
     event.preventDefault();
     const { title, location, setting, time, minutes, shootDate, cast } = fields;
+    const scene = { title, location, setting, time, shootDate, minutes: Number(minutes), cast: [...cast, ...splitNames(newNames)] };
+    const retry = attempted.current;
+    attempted.current = true;
     setProblem('');
-    setProblem(
-      await onSave({ title, location, setting, time, shootDate, minutes: Number(minutes), cast: [...cast, ...splitNames(newNames)] }, before),
-    );
+    setProblem(await onSave({ scene, before, createId, retry }));
   };
 
   return (

@@ -57,11 +57,11 @@ export default function App() {
   // Back to the first week if the chosen one is gone, for example after Discard or a reset.
   const weekIndex = Math.max(0, weeks.findIndex((week) => week.monday === monday));
   const openForm = (before) => setForm({ before });
-  const saveScene = async (scene, before) => {
-    const problem = await board.saveScene(scene, before);
+  const saveScene = async (input) => {
+    const problem = await board.saveScene(input);
     if (!problem) {
       setForm(null);
-      setMonday(mondayOf(scene.shootDate)); // show the week that the scene is in
+      setMonday(mondayOf(input.scene.shootDate)); // show the week that the scene is in
     }
     return problem;
   };

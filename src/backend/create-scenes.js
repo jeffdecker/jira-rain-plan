@@ -10,8 +10,18 @@ const CONCURRENCY = 4;
 const ALWAYS_FILLED = ['project', 'issuetype', 'summary', 'reporter', 'labels', 'duedate'];
 
 /** The SceneRecord to store for a scene: everything except id, key and title. */
-export function sceneRecord({ sceneNumber, cast, location, setting, time, minutes, shootDate, own }) {
-  return { sceneNumber, cast, location, setting, time, minutes, shootDate, ...(own === true && { own }) };
+export function sceneRecord({ sceneNumber, cast, location, setting, time, minutes, shootDate, own, createId }) {
+  return {
+    sceneNumber,
+    cast,
+    location,
+    setting,
+    time,
+    minutes,
+    shootDate,
+    ...(own === true && { own }),
+    ...(createId && { createId }), // see addScene
+  };
 }
 
 /**
