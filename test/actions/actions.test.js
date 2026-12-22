@@ -205,6 +205,15 @@ test('the text the user confirms has to describe the plan', async () => {
   assert.equal((await send(` ${changes.replaceAll(';', '\n-').replaceAll('(', '“').replaceAll(')', '”')} `)).ok, true);
 });
 
+test('a dropped apostrophe in a scene title does not block an approved plan', async () => {
+  const w = await world();
+  w.jira.scene(10).summary = "Actor's entrance";
+  const { planId, changes } = await w.plan();
+  assert.match(changes, /Actor's entrance/);
+  const result = await w.actions.applyPlanAction({ planId, changes: changes.replace("'", '') }, who);
+  assert.equal(result.ok, true);
+});
+
 test("another user's, an expired and an unknown plan are refused", async () => {
   const w = await world();
   const { planId } = await w.plan();

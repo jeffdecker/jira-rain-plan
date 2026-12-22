@@ -148,7 +148,7 @@ function summarize(moves, schedule) {
 
 /** Compares letters and digits only, since a model may change quotes, spaces or dashes. */
 function matchesPlan(changes, expected) {
-  const plain = (text) => text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  const plain = (text) => text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
   return plain(changes) === plain(expected);
 }
 
