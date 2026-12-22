@@ -6,7 +6,7 @@ Every item starts with its owner. "You" means a person has to do it. "Claude Cod
 
 Already finished: the idea, and a 1500 x 1000 thumbnail (rain-plan-thumbnail.png, in the Claude chat).
 
-## Where we are (1:15 PM)
+## Where we are (1:07 PM)
 
 - **Done:** Phases 1 to 5. Production runs version 2.3.0, with everything that was built. The last addition was a comment on each moved ticket that says why it moved. README.md is written.
 - **Waiting for you:** Open the installation link (in DEVPOST.md) in a private window, install the production app on another site, and repeat the rain scenario (Phase 6).
