@@ -6,13 +6,13 @@ Every item starts with its owner. "You" means a person has to do it. "Claude Cod
 
 Already finished: the idea, and a 1500 x 1000 thumbnail (rain-plan-thumbnail.png, in the Claude chat).
 
-## Where we are (1:24 PM)
+## Where we are (2:40 PM)
 
-- **Done:** Phases 1 to 5. Production runs version 2.3.0, with everything that was built. The last addition was a comment on each moved ticket that says why it moved. README.md is written.
-- **Waiting for you:** Record the video. While it uploads, try the installation link once on a site without Rain Plan. In production on the demo site, the rain scenario and the agent both passed, so the entry can claim the Best Agents bonus.
-- **Next:** Record the video from VIDEO_SCRIPT.md, take the screenshots, then paste DEVPOST.md into Devpost and submit. Features are frozen, so only bugs get fixed.
+- **Submitted:** The project page, https://devpost.com/software/rain-plan, is public and listed under Codegeist 2026. The video, the install page and the repository all open without signing in.
+- **Production:** Version 2.3.0 is installed on the demo site and on a second site.
+- **Until February 3, 2027:** Leave the app, its Sharing setting, the installation link, both gists, the video and the demo site as they are.
 - **Known limit:** The planner does not check today's date, so once a shoot is under way it could propose a day that has passed. The video is set before the shoot starts.
-- **Not tested:** The installation link on a new site, a site without Rovo, a user without permission, an approval that only partly succeeds, a shoot without the sample, and taking a deleted scene out of the shoot on a real site.
+- **Not tested:** A site without Rovo, a user without permission, an approval that only partly succeeds, a shoot without the sample, and taking a deleted scene out of the shoot on a real site.
 
 ## Rules for Claude Code
 
@@ -87,8 +87,8 @@ Already finished: the idea, and a 1500 x 1000 thumbnail (rain-plan-thumbnail.png
 - [x] Claude Code: Check that the manifest has no license entry, because a licensed app cannot be shared by link.
 - [x] Claude Code: Run forge deploy -e production. Repeat after each merge that should reach judges.
 - [x] You: In the developer console, open the app, then Distribution > Edit > Sharing. Fill in the details, save, select Jira, and copy the installation link.
-- [ ] You: Do not submit the app to the Marketplace today. That blocks sharing by link.
-- [ ] You: Open the link in a private browser window and install the production app on a site that does not have it.
+- [x] You: Do not submit the app to the Marketplace today. That blocks sharing by link.
+- [x] You: Open the link in a private browser window and install the production app on a site that does not have it.
 - [x] You: Load the sample shoot in production and repeat the rain scenario. Done on the demo site.
 - [x] Claude Code: Write README.md with the judge instructions: install, open, load sample, try rain, approve, ask the agent.
 
@@ -96,19 +96,19 @@ Already finished: the idea, and a 1500 x 1000 thumbnail (rain-plan-thumbnail.png
 
 - [x] Claude Code: Write a script of about 2.5 minutes from the outline in the App plan tab. It is in VIDEO_SCRIPT.md.
 - [ ] You: Reset the sample data and close tabs, bookmarks and notifications that show private information.
-- [ ] You: Record the real app running. Keep it under 5 minutes, with no copyrighted music and no third-party logos in added graphics.
-- [ ] You: Take three screenshots: the original board, the proposed plan, and the agent answer.
-- [ ] You: Upload to YouTube as Public (not Unlisted) and play it in a private window.
+- [x] You: Record the real app running. Keep it under 5 minutes, with no copyrighted music and no third-party logos in added graphics.
+- [x] You: Take three screenshots: the original board, the proposed plan, and the agent answer.
+- [x] You: Upload to YouTube as Public (not Unlisted) and play it in a private window.
 
 ## Phase 8: Submit (2:15 to 2:40 PM)
 
 - [x] Claude Code: Draft the Devpost text: features, how the app uses Forge and Jira, and test instructions. It is in DEVPOST.md.
 - [ ] You: Read the text and remove any claim the app does not deliver.
-- [ ] You: Upload the thumbnail and screenshots.
-- [ ] You: Add the YouTube link, installation link and judge instructions.
+- [x] You: Upload the thumbnail and screenshots.
+- [x] You: Add the YouTube link, installation link and judge instructions.
 - [ ] You: Select the category Apps for Specialized Industries.
 - [ ] You: Select the Best Agents bonus only if Phase 5 works in production, and explain which modules it uses.
-- [ ] You: Submit by 2:40 PM and confirm that Devpost shows the project as submitted, not draft.
+- [x] You: Submit by 2:40 PM and confirm that Devpost shows the project as submitted, not draft.
 - [ ] You: Open the public project page and test every link.
 
 ## After submitting

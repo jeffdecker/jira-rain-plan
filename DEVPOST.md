@@ -1,6 +1,6 @@
 # Devpost text
 
-Paste each section into the matching field. The note marked TO DO needs you.
+Paste each section into the matching field.
 
 ## Project name
 
@@ -97,7 +97,8 @@ atlassian-forge, jira, rovo, javascript, react, vite, node.js, custom-ui, ui-kit
   ```
 
 - **Privacy policy:** https://gist.github.com/jeffdecker/d01f2ee7d8f5825d87b508d04462cd70
-- **Video:** TO DO, paste the public YouTube link.
+- **Video:** https://www.youtube.com/watch?v=bUttLBNpnwo
+- **Project page:** https://devpost.com/software/rain-plan
 
 ## Testing instructions
 
