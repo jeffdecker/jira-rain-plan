@@ -22,8 +22,9 @@ const CORE = {
 };
 
 /**
- * Who is asking, and about which project and, on a ticket, which issue. It comes only from the context that Forge fills
- * in. The payload is written by the browser, so it could claim to be anyone.
+ * Who is asking, about which project and, on a ticket, which issue. It comes only from the
+ * context that Forge fills in. The payload is written by the browser, so it could claim to be
+ * anyone.
  */
 function actorFromContext(context) {
   const projectId = String(context?.extension?.project?.id ?? '');
