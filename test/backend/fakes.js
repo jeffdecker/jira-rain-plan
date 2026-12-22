@@ -29,6 +29,8 @@ export function fakeJira() {
     intercept: null,
     /** IDs of issues the current user cannot see. */
     hidden: new Set(),
+    /** Projects the current user can see. Any other one answers 404. */
+    projects: [{ id: PROJECT, key: 'RAIN' }],
 
     add({ projectId = PROJECT, summary = 'Scene', labels = [], property, duedate }) {
       const id = String((jira.nextId += 1));
@@ -82,6 +84,11 @@ export function fakeJira() {
           properties: issue.property ? { [SCENE_PROPERTY_KEY]: issue.property } : {},
         })),
       });
+    }
+    const projectRef = path.match(/^\/rest\/api\/3\/project\/([^/]+)$/)?.[1];
+    if (method === 'GET' && projectRef) {
+      const project = jira.projects.find((p) => p.id === projectRef || p.key === projectRef);
+      return project ? reply(200, project) : reply(404);
     }
     if (path === '/rest/api/3/search/jql') {
       const projectId = body.jql.match(/^project = (\d+) /)[1];

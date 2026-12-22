@@ -62,6 +62,23 @@ export function createJira({ requestJira, now, sleep }) {
     isOutOfTime: () => now() >= deadline,
 
     /**
+     * The { id, key } of a project, given either one. Jira only answers for projects that the
+     * current user can see, and gives the same 404 for "hidden" and "does not exist".
+     */
+    async getProject(idOrKey) {
+      const response = await send(route`/rest/api/3/project/${idOrKey}`);
+      if (response.status === 403 || response.status === 404) {
+        throw new AppError(
+          ERRORS.NO_PERMISSION,
+          "That Jira project wasn't found, or you don't have permission to see it. Check the project key.",
+        );
+      }
+      if (!response.ok) throw errorFor(response.status);
+      const { id, key } = await response.json();
+      return { id: String(id), key };
+    },
+
+    /**
      * Reads issues by ID, with their scene property. Issues that were deleted, and issues
      * the user may not see, are both simply left out: Jira does not say which is which.
      */
