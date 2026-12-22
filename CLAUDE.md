@@ -55,17 +55,19 @@ APP_PLAN.md is the specification. CHECKLIST.md is the task list. CONTRACTS.md de
 - Valid actionVerb values are GET, CREATE, UPDATE, DELETE and TRIGGER. An action result can be at most 1 MB.
 - Read the user's accountId from the function context, never from action inputs.
 - A rovo:agent needs key, name and prompt. Its name can be at most 30 characters. It lists action keys under actions.
+- Rovo asks before it runs an UPDATE action: it shows a "Please review" card with Confirm selected and Cancel, and nothing runs until the user confirms. Seen on the demo site. The documentation does not promise it.
+- Lint limits that the docs do not mention: function keys can have at most 23 characters, and action descriptions at most 255.
+- layout: blank on the project page takes a minute or two to appear after a deploy.
 - An app can have one rovo:mcp module. It is a Preview feature that lists action keys under tools.
 - Installation links work only for the production environment. Generating a new link permanently disables the old one, so create it once.
 
 ## Not yet verified
 
 - That judges' test sites include Rovo.
-- That Rovo asks the user to confirm before it runs an UPDATE action. The action documentation does not say so.
 
 ## Agent approval
 
-Because confirmation is not guaranteed, do not rely on the agent prompt alone to protect Jira data. Test what happens when a user asks "What if Maya is out Wednesday?" and says nothing about applying the plan. If the agent ever applies a plan without a clear yes, remove apply-plan from the agent and have it direct the user to Approve on the board. The agent would still qualify with its two read-only actions.
+Because the documentation does not guarantee a confirmation, do not rely on the agent prompt alone to protect Jira data. Test what happens when a user asks "What if Maya is out Wednesday?" and says nothing about applying the plan. If the agent ever applies a plan without a clear yes, remove apply-plan from the agent and have it direct the user to Approve on the board. The agent would still qualify with its two read-only actions.
 
 ## Coding conventions
 
@@ -139,3 +141,4 @@ Held back: the Rovo agent (Phase 5) starts after the 11:30 AM decision, as a fou
 - 10:03 AM: Phase 3 finished. Track A's engine is reviewed and merged. Every expected result passes, and the search matches a brute-force solver on 2,000 random schedules. It has not run on Forge yet.
 - 10:11 AM: Tracks B and C reviewed and merged, and version 2.1.0 deployed. On the demo site, these all worked: loading 14 scenes (double-clicked, no duplicates), rain Thursday (2 moves), Maya out Wednesday (2 moves), both together (4 moves), Approve, reset, and refusing a plan after the schedule changed in Jira. Approved dates were still there after a page refresh. Due dates and @forge/kvs storage work in this team-managed space. Not tested there: a partly failed Approve, a user without permission, and Maya out all week.
 - 10:16 AM: The user approved starting Phase 5 early. Added the rovo:agent and three action modules to the manifest with placeholder functions, and the agent section in CONTRACTS.md. Atlassian's docs still do not say whether Rovo asks before an UPDATE action, so this must be tested.
+- 10:28 AM: Phase 5 built, merged and deployed to development as version 2.5.0. In Rovo chat, the agent gave the board's plan for Maya out Wednesday, kept two disruptions together, and changed nothing after a "what if", a vague reply or an order to skip approval. After a clear yes and Rovo's own confirmation, only the planned scenes moved. Also gave the board the whole page (layout: blank). The user still has to do the two agent checks in the checklist. Not tested: the agent in production, for a user without permission, or when an apply partly fails.

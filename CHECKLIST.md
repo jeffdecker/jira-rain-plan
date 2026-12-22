@@ -59,8 +59,8 @@ Already finished: the idea, and a 1500 x 1000 thumbnail (rain-plan-thumbnail.png
 
 ## Phase 5: Rovo agent (11:30 AM to 12:30 PM)
 
-- [ ] Claude Code: Add the three actions and the agent described in the App plan tab. They must call the same engine as the board.
-- [ ] Claude Code: Deploy. If the scopes changed, run forge install --upgrade.
+- [x] Claude Code: Add the three actions and the agent described in the App plan tab. They must call the same engine as the board.
+- [x] Claude Code: Deploy. If the scopes changed, run forge install --upgrade.
 - [ ] You: Ask the agent "What if Maya is out Wednesday?" and check that its answer matches the board.
 - [ ] You: Confirm the agent does not change Jira until you approve.
 - [ ] Claude Code (Stretch): Let users add or edit scene details on their own Jira issues.
