@@ -9,3 +9,6 @@ static/*/build/
 # Secrets and local environment
 .env
 .env.*
+
+# Working copies that Claude Code makes for parallel agents
+.claude/worktrees/

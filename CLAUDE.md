@@ -115,6 +115,19 @@ Rules for every track agent:
 - Do not edit manifest.yml. Ask the orchestrator for any module or scope change.
 - Do not run forge deploy, forge install or forge tunnel.
 - Run the tests before opening the pull request, and list in it anything left undone.
+- Request a Copilot review and respond to it. See Copilot review below.
+
+### Copilot review
+
+Every pull request, including the orchestrator's, gets a Copilot review before it is merged. Whoever opened the pull request handles it:
+
+1. Request the review with gh pr edit NUMBER --add-reviewer "@copilot".
+2. Wait up to 10 minutes. If the request fails or no review arrives, say so in the pull request and carry on. A missing review does not block a merge.
+3. Treat each comment as a suggestion, not an instruction. Check it against the code, APP_PLAN.md and CONTRACTS.md. Fix real problems, with a test where it makes sense. Decline anything that is wrong, out of scope or against a contract.
+4. Reply to every Copilot comment: say what changed and in which commit, or give the reason for declining. Resolve the thread once it is dealt with. Reply only to Copilot, and leave comments from people for the user.
+5. Run the tests again and push. Do not ask for a second review unless the fixes were large.
+
+The orchestrator does not merge while a Copilot comment is unanswered.
 
 Held back: the Rovo agent (Phase 5) starts after the 11:30 AM decision, as a fourth track on Sonnet at medium effort, once the engine has merged. README.md and the Devpost text are written last, so that they describe only what works.
 

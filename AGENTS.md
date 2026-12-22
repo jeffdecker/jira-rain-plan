@@ -18,3 +18,4 @@ This file replaces the one from the Forge template, which required UI Kit. The R
 - Pass `--non-interactive` to `forge deploy`.
 - Run `npm run build` before every deploy. Forge uploads the built board as it is.
 - Track agents never edit `manifest.yml` and never run `forge deploy`, `forge install` or `forge tunnel`.
+- Request a Copilot review on every pull request and answer each comment. The steps are under "Copilot review" in `CLAUDE.md`.
