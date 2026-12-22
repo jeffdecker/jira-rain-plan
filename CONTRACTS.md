@@ -28,6 +28,8 @@ const result = planReschedule(schedule, disruption);
 - **Blocked:** a scene is blocked when its current day breaks the rain rule or a cast rule. `castUnavailable` and `castOut` both count.
 - **Moves:** `moves` lists only scenes whose date changes. A scene moved to make room for another has the reason `MAKE_ROOM`.
 - **Unscheduled:** the scene fits on no day. `reasons` says why for each shoot day, and `reasonText` sums it up.
+- **Who can be unscheduled:** only blocked scenes. A scene that can stay where it is never loses its day to help others.
+- **Time freed by unscheduled scenes:** other scenes may use it, although the unscheduled scene keeps its old date in Jira.
 - **Order:** `blocked`, `moves` and `unscheduled` are sorted by scene number, then by ID.
 - **No disruption:** the sample shoot returns three empty lists and `optimal: true`.
 - **Day limit:** a move must never take a day over 600 minutes. If a day is already over before the disruption, its scenes may stay, but no scene may be added to it.
@@ -75,6 +77,7 @@ Every expected failure returns `{ ok: false, error: { code, message } }`. `messa
 - Import only `contracts.js`, `dates.js` and `sample-shoot.js` from `src/shared/`. `fingerprint.js` needs Node.
 - Put styles in CSS files. The manifest does not allow injected `<style>` tags, and allowing them would change the app's permissions.
 - Disable "Load sample shoot" and Approve while they are running.
+- In a proposed plan, leave unscheduled scenes out of each day's planned minutes.
 - Show "Best plan found" when `optimal` is false. Do not claim the fewest moves in that case.
 
 ## Permissions

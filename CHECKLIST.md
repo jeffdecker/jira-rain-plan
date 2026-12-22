@@ -38,11 +38,11 @@ Already finished: the idea, and a 1500 x 1000 thumbnail (rain-plan-thumbnail.png
 
 ## Phase 3: Scheduling engine (9:00 to 9:45 AM)
 
-- [ ] Claude Code: Write the scheduling engine as plain JavaScript with no Forge imports, following "Scheduling rules" in the App plan tab.
+- [x] Claude Code: Write the scheduling engine as plain JavaScript with no Forge imports, following "Scheduling rules" in the App plan tab.
 - [x] Claude Code: Add the 14-scene sample shoot from the App plan tab as a fixture.
-- [ ] Claude Code: Write unit tests for every row of the "Expected results" table.
-- [ ] Claude Code: Add tests for a case that needs a swap, a scene longer than any free day, and an empty schedule.
-- [ ] Claude Code: Confirm that the same input always gives the same plan.
+- [x] Claude Code: Write unit tests for every row of the "Expected results" table.
+- [x] Claude Code: Add tests for a case that needs a swap, a scene longer than any free day, and an empty schedule.
+- [x] Claude Code: Confirm that the same input always gives the same plan.
 
 ## Phase 4: Jira board (9:45 to 11:30 AM)
 
