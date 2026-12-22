@@ -6,12 +6,12 @@ Every item starts with its owner. "You" means a person has to do it. "Claude Cod
 
 Already finished: the idea, and a 1500 x 1000 thumbnail (rain-plan-thumbnail.png, in the Claude chat).
 
-## Where we are (11:58 AM)
+## Where we are (11:57 AM)
 
 - **Done:** Phases 1 to 3, and all the building in Phases 4 and 5. Production runs version 2.0.0: the board, the agent and the extra week.
 - **In review:** Add and edit scenes on the board (pull request 11, development version 2.17.0). It works on the demo site and is not in production yet.
 - **Waiting for you:** Create the installation link and install the production app on another site (Phase 6). Then the three open "You" items in Phases 4 and 5.
-- **Next:** README.md, then Phase 7 (video and screenshots) and Phase 8 (Devpost text and submission).
+- **Next:** README.md is drafted in the same pull request. Then Phase 7 (video and screenshots) and Phase 8 (Devpost text and submission).
 - **Not tested:** The app in production, a site without Rovo, a user without permission, an approval that only partly succeeds, and taking a deleted scene out of the shoot on a real site.
 
 ## Rules for Claude Code
