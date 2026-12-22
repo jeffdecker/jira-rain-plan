@@ -31,7 +31,7 @@ Already finished: the idea, and a 1500 x 1000 thumbnail (rain-plan-thumbnail.png
 - [x] Claude Code: Run forge whoami and confirm it shows the right account.
 - [x] You: Run forge create. Name the app rain-plan and choose a Jira project page with Custom UI, if offered.
 - [x] Claude Code: Start a git repository. Add node_modules, build output and .env to .gitignore.
-- [ ] Claude Code: Deploy the untouched starter app with forge deploy.
+- [x] Claude Code: Deploy the untouched starter app with forge deploy.
 - [ ] You: Run forge install --demo-site and accept the prompt to provision a demo site. It stays active for 90 days, which covers judging.
 - [ ] You: Open the demo site, create a Jira project called Coffee Run (key RAIN), and confirm the starter page appears.
 - [ ] You: Check whether Rovo chat opens on the demo site. If it does not, skip Phase 5.
