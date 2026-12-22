@@ -294,3 +294,25 @@ test('the Jira calls of one action share one time budget', async () => {
   assert.match(result.message, /too many requests/);
   assert.ok(w.time - started < 18_000, `waited ${w.time - started} ms`);
 });
+
+test('the agent offers an extra week, and adds it only when told to', async () => {
+  const w = await world();
+  const castOut = DAYS.map((date) => `Maya:${date}`).join(',');
+  const offer = await w.plan({ projectKey: 'RAIN', castOut });
+  assert.equal(offer.planId, undefined);
+  assert.match(offer.unscheduledNote, /whether to add an extra week/);
+  assert.equal((await w.plan({ projectKey: 'RAIN', castOut, extraWeek: 'maybe' })).planId, undefined);
+
+  // A model may send true as text.
+  for (const extraWeek of [true, 'true']) {
+    const plan = await w.plan({ projectKey: 'RAIN', castOut, extraWeek });
+    assert.equal(plan.moves.length, 8);
+    assert.deepEqual(plan.newShootDays.map((d) => d.day), ['Mon Jan 4', 'Tue Jan 5']);
+    assert.match(plan.newShootDaysNote, /does not know who is available/);
+    assert.match(plan.changes, /; New shoot days: Mon Jan 4, Tue Jan 5$/);
+    if (extraWeek === 'true') assert.equal((await w.approve(plan.planId)).ok, true);
+  }
+
+  const notNeeded = await w.plan({ ...RAIN, extraWeek: true });
+  assert.match(notNeeded.extraWeekNote, /not needed/);
+});

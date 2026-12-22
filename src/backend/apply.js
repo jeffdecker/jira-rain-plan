@@ -48,11 +48,15 @@ async function setDueDate(jira, move) {
   if (!jira.isOutOfTime()) await jira.tryEditIssue(move.id, { fields: { duedate: move.toDate } });
 }
 
-/** The schedule as it will be once the given moves have been made. */
+/**
+ * The schedule as it will be once the given moves have been made. As in readShoot(), a day
+ * outside the shoot becomes a shoot day when a scene moves there.
+ */
 function withMoves(schedule, moves) {
   const dates = new Map(moves.map((move) => [move.id, move.toDate]));
   return {
     ...schedule,
+    days: [...new Set([...schedule.days, ...dates.values()])].sort(),
     scenes: schedule.scenes.map((scene) => ({ ...scene, shootDate: dates.get(scene.id) ?? scene.shootDate })),
   };
 }

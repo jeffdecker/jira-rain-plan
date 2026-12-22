@@ -3,7 +3,7 @@ import { formatDay } from '../../../../src/shared/dates.js';
 import { bySceneNumber, count, reasonSentence } from '../lib/plan.js';
 
 /** The proposed plan: what is blocked, what moves, what is left over, and the decision. */
-export default function ProposalPanel({ schedule, plan, busy, onApprove, onDiscard }) {
+export default function ProposalPanel({ schedule, plan, busy, onApprove, onDiscard, onAddWeek }) {
   const applying = busy === 'apply';
   const scenes = new Map(schedule.scenes.map((s) => [s.id, s]));
   const moves = new Map(plan.moves.map((m) => [m.id, m]));
@@ -52,6 +52,15 @@ export default function ProposalPanel({ schedule, plan, busy, onApprove, onDisca
             <p>
               <strong>Best plan found.</strong> There were too many options to check them all, so a plan with fewer moves may exist.
             </p>
+          )}
+          {plan.addedDays.length > 0 && (
+            <p>
+              <strong>Adds {count(plan.addedDays.length, 'shoot day')}: {plan.addedDays.map(formatDay).join(', ')}.</strong> Rain Plan does not know
+              who is available then, so check with the cast before you approve.
+            </p>
+          )}
+          {plan.extraWeek && !plan.addedDays.length && (
+            <p>{unscheduled.length > 0 ? 'An extra week does not help here.' : 'Everything fits in the current shoot days, so no days are added.'}</p>
           )}
         </div>
         <div className="row">
@@ -110,6 +119,14 @@ export default function ProposalPanel({ schedule, plan, busy, onApprove, onDisca
               </li>
             ))}
           </ul>
+          {!plan.extraWeek && (
+            <div className="row unscheduled__offer">
+              <button type="button" className="button" disabled={Boolean(busy)} onClick={onAddWeek}>
+                Add a week
+              </button>
+              <span>See a plan that also uses the five weekdays after the shoot.</span>
+            </div>
+          )}
         </div>
       )}
     </section>

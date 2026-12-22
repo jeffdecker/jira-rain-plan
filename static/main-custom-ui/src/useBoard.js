@@ -13,7 +13,7 @@ import { castNames, count } from './lib/plan.js';
 /** How often to look for changes made elsewhere: by the Rovo agent, another person or in Jira. */
 const CHECK_EVERY_MS = 5000;
 
-const NOTHING = Object.freeze({ rainDates: [], castOut: [] });
+const NOTHING = Object.freeze({ rainDates: [], castOut: [], extraWeek: false });
 
 const hasDisruption = (d) => d.rainDates.length > 0 || d.castOut.length > 0;
 
@@ -22,7 +22,7 @@ function prune(disruption, schedule) {
   const names = castNames(schedule.scenes);
   const rainDates = disruption.rainDates.filter((d) => schedule.days.includes(d));
   const castOut = disruption.castOut.filter((c) => schedule.days.includes(c.date) && names.includes(c.name));
-  return rainDates.length || castOut.length ? { rainDates, castOut } : NOTHING;
+  return rainDates.length || castOut.length ? { rainDates, castOut, extraWeek: disruption.extraWeek } : NOTHING;
 }
 
 export function useBoard() {
@@ -142,7 +142,11 @@ export function useBoard() {
     if (running.current) return;
     unfinished.current = NOTHING;
     setNotice(null);
-    setDisruption(update);
+    // An extra week only means something together with a mark, so it goes when the last one does.
+    setDisruption((current) => {
+      const next = typeof update === 'function' ? update(current) : update;
+      return hasDisruption(next) ? next : NOTHING;
+    });
   };
 
   const toggleRain = (date) =>
@@ -151,13 +155,17 @@ export function useBoard() {
       rainDates: d.rainDates.includes(date) ? d.rainDates.filter((x) => x !== date) : [...d.rainDates, date].sort(),
     }));
 
-  const addCastOut = (name, date) =>
-    change((d) =>
-      d.castOut.some((c) => c.name === name && c.date === date) ? d : { ...d, castOut: [...d.castOut, { name, date }] },
-    );
+  const addCastOut = (name, dates) =>
+    change((d) => {
+      const added = dates.filter((date) => !d.castOut.some((c) => c.name === name && c.date === date));
+      return added.length ? { ...d, castOut: [...d.castOut, ...added.map((date) => ({ name, date }))] } : d;
+    });
 
   const removeCastOut = (name, date) =>
     change((d) => ({ ...d, castOut: d.castOut.filter((c) => !(c.name === name && c.date === date)) }));
+
+  /** Lets scenes that fit nowhere use the week after the shoot. */
+  const setExtraWeek = (extraWeek) => change((d) => ({ ...d, extraWeek }));
 
   /** Discard happens only in the board. Nothing was written, so there is nothing to undo. */
   const discard = () => change(NOTHING);
@@ -218,7 +226,7 @@ export function useBoard() {
 
   return {
     schedule, loadError, disruption, plan, planError, planning, busy, notice,
-    reload, toggleRain, addCastOut, removeCastOut, discard, planAgain, approve, loadSample,
+    reload, toggleRain, addCastOut, removeCastOut, setExtraWeek, discard, planAgain, approve, loadSample,
     dismiss: () => {
       unfinished.current = NOTHING;
       setNotice(null);

@@ -46,7 +46,7 @@ Call them with `invoke(RESOLVERS.name, payload)` from `@forge/bridge`. The backe
 | --- | --- | --- |
 | `getSchedule` | none | `{ ok: true, schedule }` |
 | `loadSampleShoot` | `{ reset?: boolean }` | `{ ok: true, schedule, created }` |
-| `simulateDisruption` | `{ rainDates, castOut }` | `{ ok: true, plan }` |
+| `simulateDisruption` | `{ rainDates, castOut, extraWeek?: boolean }` | `{ ok: true, plan }` |
 | `applyPlan` | `{ planId }` | `{ ok: true, schedule, updated, failed }` |
 
 Every expected failure returns `{ ok: false, error: { code, message } }`. `message` is ready to show to the user. The board must also handle `invoke` itself being rejected, for example by a timeout.
@@ -54,6 +54,7 @@ Every expected failure returns `{ ok: false, error: { code, message } }`. `messa
 - **`getSchedule`:** a project with no scenes returns empty lists. The board then offers "Load sample shoot".
 - **`loadSampleShoot`:** creates only the sample scenes that are missing, dated with `nextMonday`. `created` is how many it made. With `reset: true` it also puts existing sample scenes back to their original details, dated to the coming week, so that the demo can be repeated.
 - **`simulateDisruption`:** always send every disruption currently switched on, not just the latest one. It saves the plan but changes nothing in Jira.
+- **Extra week:** only when the user asks for it. With `extraWeek: true`, scenes that fit on no current shoot day can use the five weekdays after the last one. The current days are always planned first (`src/engine/extra-week.js`). `plan.addedDays` lists the new days that the plan uses. They become shoot days when the plan is approved. Nobody's availability on them is known, so the board and the agent must say so.
 - **`applyPlan`:** the only resolver that applies a plan. `updated` and `failed` are lists of issue keys. If `failed` is not empty, the board offers a retry that calls `applyPlan` with the same `planId`.
 - **Staying up to date:** the board calls `getSchedule` every 5 seconds while its tab is visible, and shows what changed. It never swaps an open proposal: it says that the schedule changed and offers a reload.
 - **Discard:** happens only in the board. The saved plan expires by itself.
@@ -89,10 +90,10 @@ Three action functions in `src/actions.js`, called by Rovo as `(payload, context
 | Function | Payload | Core function |
 | --- | --- | --- |
 | `getScheduleAction` | `{ projectKey? }` | `getSchedule` |
-| `simulateDisruptionAction` | `{ projectKey?, rainDates?, castOut? }` | `simulateDisruption` |
+| `simulateDisruptionAction` | `{ projectKey?, rainDates?, castOut?, extraWeek? }` | `simulateDisruption` |
 | `applyPlanAction` | `{ changes, planId }` | `applyPlan` |
 
-- **Inputs are untrusted:** an AI model writes them. All are text, and any can be missing, empty or wrong. Reject what does not parse, with a message that tells the agent how to correct it.
+- **Inputs are untrusted:** an AI model writes them. All are text except `extraWeek`, which is true or false, and any can be missing, empty or wrong. Reject what does not parse, with a message that tells the agent how to correct it.
 - **Text formats:** `rainDates` is `YYYY-MM-DD` values separated by commas. `castOut` is `Name:YYYY-MM-DD` entries separated by commas. Ignore spaces and the case of names. At least one disruption is needed.
 - **Project:** use `projectKey` if given, otherwise the project in `payload.context.jira`. Look it up in Jira as the current user, which also checks that they can see it, and use the ID that Jira returns.
 - **User:** only from the function `context`, never from the payload.

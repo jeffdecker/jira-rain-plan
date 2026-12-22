@@ -2,6 +2,7 @@
  * Works out a new plan for a disruption and saves it. Nothing in Jira changes here.
  */
 import { ERRORS, storageKeys } from '../shared/contracts.js';
+import { extraWeekDays, planWithExtraWeek } from '../engine/extra-week.js';
 import { isValidDate } from '../shared/dates.js';
 import { fingerprintSchedule } from '../shared/fingerprint.js';
 import { defaultDeps } from './defaults.js';
@@ -23,8 +24,9 @@ function readList(value, max, label) {
 }
 
 /** Checks the input against the current schedule and returns a clean, sorted Disruption. */
-function readDisruption(input, schedule) {
-  const days = new Set(schedule.days);
+function readDisruption(input, schedule, extraWeek) {
+  // Someone can also be away in the extra week.
+  const days = new Set([...schedule.days, ...(extraWeek ? extraWeekDays(schedule) : [])]);
   const cast = new Set(schedule.scenes.flatMap((scene) => scene.cast));
   const checkDay = (date) => {
     if (!isValidDate(date)) throw invalid('Dates must be real dates, written as YYYY-MM-DD.');
@@ -50,17 +52,19 @@ function readDisruption(input, schedule) {
 
 /**
  * @param {{projectId: string, projectKey: string, accountId: string}} actor
- * @param {{rainDates?: string[], castOut?: {name: string, date: string}[]}} input
+ * @param {{rainDates?: string[], castOut?: {name: string, date: string}[], extraWeek?: boolean}} input
  */
 export async function simulateDisruption(actor, input, deps = defaultDeps) {
   const { schedule } = await readCompleteShoot(actor.projectId, createJira(deps), deps);
   if (schedule.scenes.length === 0) {
     throw invalid('There are no scenes to reschedule yet. Load the sample shoot first.');
   }
-  const disruption = readDisruption(input, schedule);
+  const extraWeek = input?.extraWeek === true;
+  const disruption = readDisruption(input, schedule, extraWeek);
 
   // The engine gets copies, so what is saved below is exactly what was read from Jira.
-  const result = deps.engine(structuredClone(schedule), structuredClone(disruption));
+  const copies = [structuredClone(schedule), structuredClone(disruption)];
+  const result = extraWeek ? planWithExtraWeek(deps.engine, ...copies) : { ...deps.engine(...copies), addedDays: [] };
 
   const planId = deps.newId();
   await deps.kvs.set(
@@ -76,5 +80,5 @@ export async function simulateDisruption(actor, input, deps = defaultDeps) {
     { ttl: { unit: 'DAYS', value: 1 } },
   );
 
-  return { plan: { ...result, planId, disruption } };
+  return { plan: { ...result, planId, disruption, extraWeek } };
 }

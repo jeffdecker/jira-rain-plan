@@ -71,6 +71,14 @@ modules:
           description: >
             Absences as Name:YYYY-MM-DD, separated by commas, one entry per person per day.
             Example Maya:2026-12-30,Theo:2026-12-31
+        extraWeek:
+          title: Add an extra week
+          type: boolean
+          required: false
+          description: >
+            True only if the user asked for more shoot days or a longer shoot, or agreed to add a
+            week. Scenes that fit on no current day can then use the five weekdays after the
+            shoot. Otherwise leave it out.
     - key: apply-plan
       # Rovo shows this name and the inputs below when it asks the user to confirm.
       name: Save new shoot days to Jira

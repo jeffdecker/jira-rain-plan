@@ -207,6 +207,7 @@ legend {
   padding: 12px;
 }
 .unscheduled > p { margin: 4px 0 8px; }
+.unscheduled__offer { align-items: center; margin-top: 12px; }
 .notice { border-left-width: 8px; }
 .notice--good { border-color: var(--good); }
 .notice--warn { border-color: var(--accent); }

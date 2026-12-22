@@ -44,7 +44,7 @@ export function minutesByDay(scenes) {
  *
  * Without a plan it is simply the saved schedule. With a plan it shows the proposal: moved
  * scenes sit on their new day, unscheduled scenes leave the board, and each old day keeps a
- * note ("left") about where its scene went.
+ * note ("left") about where its scene went. Days that the plan adds to the shoot come last.
  */
 export function buildColumns(schedule, plan) {
   const moves = new Map((plan?.moves ?? []).map((m) => [m.id, m]));
@@ -60,8 +60,10 @@ export function buildColumns(schedule, plan) {
   const before = minutesByDay(schedule.scenes);
   const after = minutesByDay(placed);
 
-  return schedule.days.map((date) => ({
+  const addedDays = plan?.addedDays ?? [];
+  return [...schedule.days, ...addedDays].map((date) => ({
     date,
+    added: addedDays.includes(date),
     minutes: after[date] ?? 0,
     minutesBefore: before[date] ?? 0,
     scenes: placed.filter((s) => s.shootDate === date).sort(bySceneNumber),

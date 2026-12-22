@@ -29,6 +29,16 @@ export function nextMonday(date) {
   return addDays(date, (8 - weekday) % 7 || 7);
 }
 
+/** The next weekdays after a date. nextWeekdays('2027-01-01', 2) is Mon Jan 4 and Tue Jan 5. */
+export function nextWeekdays(date, count) {
+  const found = [];
+  for (let day = addDays(date, 1); found.length < count; day = addDays(day, 1)) {
+    const weekday = new Date(`${day}T00:00:00Z`).getUTCDay();
+    if (weekday !== 0 && weekday !== 6) found.push(day);
+  }
+  return found;
+}
+
 /** formatDay('2026-12-31') is 'Thu Dec 31'. Use it for every date a user reads. */
 export function formatDay(date) {
   const day = new Date(`${date}T00:00:00Z`);

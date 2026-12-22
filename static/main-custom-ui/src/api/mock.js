@@ -9,6 +9,8 @@
  * Any other disruption that blocks something returns those scenes as unscheduled, which is
  * also how to see the unscheduled state (for example, mark Maya out on all five days).
  *
+ * With the extra week, up to four of those scenes go on each new day.
+ *
  * Add ?mock=<name> to the address to see other states (combine with commas):
  *   empty, slow, loadError, loadReject, simError, simReject, notOptimal,
  *   partial (Approve partly fails, Retry works), changed (SCHEDULE_CHANGED),
@@ -16,6 +18,7 @@
  *   overbooked (Monday starts over the daily limit)
  */
 import { ERRORS, REASONS, RESOLVERS } from '../../../../src/shared/contracts.js';
+import { extraWeekDays } from '../../../../src/engine/extra-week.js';
 import { addDays, formatDay, nextMonday } from '../../../../src/shared/dates.js';
 import { buildSampleShoot } from '../../../../src/shared/sample-shoot.js';
 
@@ -53,7 +56,7 @@ export async function mockInvoke(name, payload) {
     if (flags.has('simReject')) throw new Error('mock timeout');
     if (flags.has('simError')) return fail(ERRORS.JIRA_ERROR, 'Jira could not be read just now. Try again in a moment.');
     const planId = `mock-${plans.size + 1}`;
-    const plan = { planId, disruption: copy(payload), optimal: !flags.has('notOptimal'), ...buildPlan(payload) };
+    const plan = { planId, disruption: copy(payload), extraWeek: payload.extraWeek === true, optimal: !flags.has('notOptimal'), ...buildPlan(payload) };
     plans.set(planId, plan);
     return { ok: true, plan: copy(plan) };
   }
@@ -72,6 +75,7 @@ export async function mockInvoke(name, payload) {
       const scene = schedule.scenes.find((s) => s.id === move.id);
       scene.shootDate = move.toDate;
       updated.push(scene.key);
+      schedule.days = [...new Set([...schedule.days, move.toDate])].sort();
     }
     const failed = holdBack.map((move) => schedule.scenes.find((s) => s.id === move.id).key);
     return { ok: true, schedule: copy(schedule), updated, failed };
@@ -126,5 +130,8 @@ function buildPlan(disruption) {
       unscheduled.push({ ...item, fromDate: scene.shootDate, reasonText: `${why} No other shoot day works for this scene.` });
     }
   }
-  return { blocked, moves, unscheduled };
+  if (!disruption.extraWeek) return { blocked, moves, unscheduled, addedDays: [] };
+
+  const placed = unscheduled.map((item, i) => ({ ...item, toDate: extraWeekDays(schedule)[Math.floor(i / 4)] }));
+  return { blocked, moves: [...moves, ...placed], unscheduled: [], addedDays: [...new Set(placed.map((m) => m.toDate))] };
 }

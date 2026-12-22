@@ -5,7 +5,7 @@ import Strip from './Strip.jsx';
 
 /** One shoot day: its heading, planned minutes and strips. */
 export default function DayColumn({ column, rained, castOut }) {
-  const { date, minutes, minutesBefore, scenes, left, unavailable } = column;
+  const { date, minutes, minutesBefore, scenes, left, unavailable, added } = column;
   const headingId = `day-${date}`;
   // Possible after Approve: an unscheduled scene keeps its old date in Jira, and its old
   // time may have been given to a scene that moved there.
@@ -27,6 +27,7 @@ export default function DayColumn({ column, rained, castOut }) {
           aria-label={`Planned time on ${formatDay(date)}`}
         />
         {over > 0 && <p className="day__flag day__flag--over">{over} min over the limit</p>}
+        {added && <p className="day__flag">New shoot day</p>}
         {rained && <p className="day__flag">Rained out</p>}
         {castOut.map((name) => (
           <p className="day__flag" key={name}>

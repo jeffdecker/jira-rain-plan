@@ -102,6 +102,7 @@ export default function App() {
             onToggleRain={board.toggleRain}
             onAddCastOut={board.addCastOut}
             onRemoveCastOut={board.removeCastOut}
+            onRemoveExtraWeek={() => board.setExtraWeek(false)}
             onClear={board.discard}
           />
 
@@ -126,7 +127,16 @@ export default function App() {
               </div>
             </div>
           )}
-          {plan && <ProposalPanel schedule={schedule} plan={plan} busy={busy} onApprove={board.approve} onDiscard={board.discard} />}
+          {plan && (
+            <ProposalPanel
+              schedule={schedule}
+              plan={plan}
+              busy={busy}
+              onApprove={board.approve}
+              onDiscard={board.discard}
+              onAddWeek={() => board.setExtraWeek(true)}
+            />
+          )}
 
           <div className="board-head">
             <h2>{proposed ? 'Proposed schedule (not saved)' : 'Current schedule'}</h2>
