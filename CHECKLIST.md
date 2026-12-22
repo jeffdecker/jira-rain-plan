@@ -6,11 +6,12 @@ Every item starts with its owner. "You" means a person has to do it. "Claude Cod
 
 Already finished: the idea, and a 1500 x 1000 thumbnail (rain-plan-thumbnail.png, in the Claude chat).
 
-## Where we are (12:23 PM)
+## Where we are (12:40 PM)
 
-- **Done:** Phases 1 to 5, except your three checks below. Production runs version 2.1.0, with everything that was built: the board, the agent, the extra week, and scenes as ordinary Jira tickets. README.md is written.
+- **Done:** Phases 1 to 5, except your three checks below. Production runs version 2.2.0, with everything that was built. The last additions were five rain dates at a time and week numbers that follow the calendar. README.md is written.
 - **Waiting for you:** Create the installation link and install the production app on another site (Phase 6). Then the three open "You" items in Phases 4 and 5.
-- **Next:** Phase 7 (video script, video and screenshots) and Phase 8 (Devpost text and submission). No new features after 12:30 PM.
+- **Next:** Record the video from VIDEO_SCRIPT.md, take the screenshots, then paste DEVPOST.md into Devpost and submit. Features are frozen, so only bugs get fixed.
+- **Known limit:** The planner does not check today's date, so once a shoot is under way it could propose a day that has passed. The video is set before the shoot starts.
 - **Not tested:** The app in production, a site without Rovo, a user without permission, an approval that only partly succeeds, a shoot without the sample, and taking a deleted scene out of the shoot on a real site.
 
 ## Rules for Claude Code
@@ -92,7 +93,7 @@ Already finished: the idea, and a 1500 x 1000 thumbnail (rain-plan-thumbnail.png
 
 ## Phase 7: Video and screenshots (1:15 to 2:15 PM)
 
-- [ ] Claude Code: Write a script of about 2.5 minutes from the outline in the App plan tab.
+- [x] Claude Code: Write a script of about 2.5 minutes from the outline in the App plan tab. It is in VIDEO_SCRIPT.md.
 - [ ] You: Reset the sample data and close tabs, bookmarks and notifications that show private information.
 - [ ] You: Record the real app running. Keep it under 5 minutes, with no copyrighted music and no third-party logos in added graphics.
 - [ ] You: Take three screenshots: the original board, the proposed plan, and the agent answer.
@@ -100,7 +101,7 @@ Already finished: the idea, and a 1500 x 1000 thumbnail (rain-plan-thumbnail.png
 
 ## Phase 8: Submit (2:15 to 2:40 PM)
 
-- [ ] Claude Code: Draft the Devpost text: features, how the app uses Forge and Jira, and test instructions.
+- [x] Claude Code: Draft the Devpost text: features, how the app uses Forge and Jira, and test instructions. It is in DEVPOST.md.
 - [ ] You: Read the text and remove any claim the app does not deliver.
 - [ ] You: Upload the thumbnail and screenshots.
 - [ ] You: Add the YouTube link, installation link and judge instructions.

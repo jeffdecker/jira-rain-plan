@@ -41,6 +41,7 @@ The board and the agent use the same scheduling code, so they cannot disagree. T
 ## What it does not do
 
 - It does not account for travel time, crew rest between days, equipment or live weather.
+- It does not check today's date. Once a shoot is under way, a plan could use a day that has passed, so check before you approve.
 - It does not know who is available on newly added days. Check with the cast.
 - The agent cannot add, edit or delete scenes.
 - Scene details are not Jira fields yet, so they do not appear on Jira's Board cards or in search.

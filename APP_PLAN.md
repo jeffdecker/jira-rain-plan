@@ -160,7 +160,7 @@ The five criteria count equally.
 
 ## Video outline (about 2.5 minutes)
 
-1. 0:00 to 0:15. The problem: it is Wednesday night and tomorrow's park scenes are rained out.
+1. 0:00 to 0:15. The problem: the shoot starts Monday, and Thursday's park scenes are rained out. (Changed December 22 from "Wednesday night", because the plan moves those scenes to Monday and Tuesday.)
 2. 0:15 to 0:35. The Coffee Run board and what the colors mean.
 3. 0:35 to 1:15. Mark Thursday as rained out. Show the two blocked scenes, the proposed moves and the reasons.
 4. 1:15 to 1:35. Approve, then open a Jira issue to show the new date.
