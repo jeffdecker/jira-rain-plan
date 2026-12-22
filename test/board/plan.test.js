@@ -4,7 +4,7 @@ import { mondayOf } from '../../src/shared/dates.js';
 import { buildSampleShoot } from '../../src/shared/sample-shoot.js';
 import { planWithExtraWeek } from '../../src/engine/extra-week.js';
 import { planReschedule } from '../../src/engine/index.js';
-import { buildColumns, groupByWeek } from '../../static/main-custom-ui/src/lib/plan.js';
+import { buildColumns, groupByWeek, inPages } from '../../static/main-custom-ui/src/lib/plan.js';
 
 const sample = buildSampleShoot('2026-12-28');
 const schedule = { ...sample, scenes: sample.scenes.map((s, i) => ({ ...s, id: String(i + 1), key: `RAIN-${i + 1}` })) };
@@ -29,4 +29,10 @@ test('the board has one page per week, and counts the scenes that change week', 
     ['2027-01-04', 2, 8],
   ]);
   assert.deepEqual(groupByWeek([]), []);
+});
+
+test('dates are shown five at a time', () => {
+  const sizes = (length) => inPages(Array.from({ length }, (_, i) => i), 5).map((page) => page.length);
+  assert.deepEqual([0, 4, 5, 6, 12].map(sizes), [[0], [4], [5], [5, 1], [5, 5, 2]]);
+  assert.deepEqual(inPages(['a', 'b', 'c'], 2), [['a', 'b'], ['c']]);
 });

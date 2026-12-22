@@ -90,3 +90,10 @@ export function groupByWeek(columns) {
   }
   return [...weeks.values()];
 }
+
+/** Splits a list into pages of the given size. An empty list has one empty page. */
+export function inPages(list, size) {
+  const pages = [];
+  for (let start = 0; start < list.length; start += size) pages.push(list.slice(start, start + size));
+  return pages.length > 0 ? pages : [[]];
+}
