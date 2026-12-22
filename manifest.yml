@@ -41,8 +41,8 @@ modules:
           type: string
           required: false
           description: >
-            The key of the Jira project (also called a space), such as RAIN. Leave it out if
-            the user did not name one, and the project they are viewing is used.
+            The key of the Jira project (also called a space), only if the user gave it in this
+            chat. Otherwise leave it out: the project they are viewing is used. Never guess it.
     - key: simulate-disruption
       name: Plan around a disruption
       function: agent-simulate
@@ -57,8 +57,8 @@ modules:
           type: string
           required: false
           description: >
-            The key of the Jira project (also called a space), such as RAIN. Leave it out if
-            the user did not name one, and the project they are viewing is used.
+            The key of the Jira project (also called a space), only if the user gave it in this
+            chat. Otherwise leave it out: the project they are viewing is used. Never guess it.
         rainDates:
           title: Rained-out dates
           type: string
