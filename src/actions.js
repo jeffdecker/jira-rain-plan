@@ -222,4 +222,8 @@ export function createActions(deps = defaultDeps) {
   };
 }
 
-export const { getScheduleAction, simulateDisruptionAction, applyPlanAction } = createActions();
+// One export per name: "forge lint" cannot see exports made by destructuring.
+const actions = createActions();
+export const getScheduleAction = actions.getScheduleAction;
+export const simulateDisruptionAction = actions.simulateDisruptionAction;
+export const applyPlanAction = actions.applyPlanAction;
