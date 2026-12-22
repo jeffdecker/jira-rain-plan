@@ -62,6 +62,21 @@ function withMoves(schedule, moves) {
 }
 
 /**
+ * Days that a plan added are shoot days from now on, even if their scenes move away later.
+ *
+ * A failure here is not a failed approval: every scene is on its new day, and a day with
+ * scenes is always shown. The next approval, or the same one again, saves the days.
+ */
+async function keepAddedDays(projectId, record, days, deps) {
+  if (days.every((day) => record.days.includes(day))) return;
+  try {
+    await saveShootRecord(projectId, { ...record, days }, deps);
+  } catch {
+    console.warn('Could not save the added shoot days');
+  }
+}
+
+/**
  * @param {{projectId: string, projectKey: string, accountId: string}} actor
  * @param {{planId: string}} input
  * @returns {Promise<{schedule: object, updated: string[], failed: string[]}>} "updated" lists
@@ -91,6 +106,7 @@ async function apply(actor, planId, jira, deps) {
   // which is what makes a retry, or a second Approve, safe.
   const pending = saved.moves.filter((move) => scenes.get(move.id).shootDate !== move.toDate);
   if (pending.length === 0) {
+    await keepAddedDays(actor.projectId, record, schedule.days, deps);
     return { schedule, updated: saved.moves.map((move) => scenes.get(move.id).key), failed: [] };
   }
 
@@ -135,14 +151,7 @@ async function apply(actor, planId, jira, deps) {
   // It is calculated from what we wrote, never from a fresh read: that would also accept
   // somebody else's edit.
   const applied = withMoves(schedule, pending.filter((move) => written.has(move.id)));
-  if (applied.days.length > schedule.days.length) {
-    try {
-      // Days that the plan added are shoot days now, even if their scenes move away later.
-      await saveShootRecord(actor.projectId, { ...record, days: applied.days }, deps);
-    } catch {
-      console.warn('Could not save the added shoot days');
-    }
-  }
+  await keepAddedDays(actor.projectId, { ...record, days: schedule.days }, applied.days, deps);
   try {
     await deps.kvs.set(
       storageKeys.plan(planId),

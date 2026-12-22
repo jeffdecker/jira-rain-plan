@@ -8,7 +8,7 @@ Already finished: the idea, and a 1500 x 1000 thumbnail (rain-plan-thumbnail.png
 
 ## Where we are (11:33 AM)
 
-- **Done:** Phases 1 to 3, and all the building in Phases 4 and 5. The board and the Rovo agent work on the demo site (development version 2.14.0).
+- **Done:** Phases 1 to 3, and all the building in Phases 4 and 5. The board and the Rovo agent work on the demo site (development version 2.15.0).
 - **Waiting for you:** Try the board and the agent, using the board's new "Ask the Rain Plan agent" button (the three open "You" items in Phases 4 and 5), and say yes to the production deploy.
 - **Next:** Phase 6: deploy to production, create the install link, write README.md.
 - **Not started:** Phase 7 (video and screenshots) and Phase 8 (Devpost text and submission).

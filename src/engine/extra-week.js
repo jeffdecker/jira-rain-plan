@@ -30,6 +30,8 @@ export function planWithExtraWeek(engine, schedule, disruption) {
       scenes: schedule.scenes.map((scene) => ({ ...scene, shootDate: firstMoves.get(scene.id)?.toDate ?? scene.shootDate })),
     },
     disruption,
+    // Unscheduled scenes keep their old date, so a day that took in others can look too full.
+    schedule.scenes,
   );
 
   // A scene that moves in both steps keeps its first day and reason, and gets the final day.

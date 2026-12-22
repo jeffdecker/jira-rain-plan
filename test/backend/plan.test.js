@@ -339,3 +339,21 @@ test('an added day stays a shoot day after its scenes are moved away in Jira', a
   for (const move of plan.moves) world.jira.scene(move.sceneNumber).property.shootDate = DAYS[0];
   assert.deepEqual((await world.read()).schedule.days, [...DAYS, ...plan.addedDays]);
 });
+
+test('added days that could not be saved are saved when the plan is approved again', async () => {
+  const { world, plan } = await juryDuty();
+  const save = world.kvs.set;
+  world.deps.kvs = {
+    ...world.kvs,
+    set: async (key, value, options) => {
+      if (key.startsWith('shoot:') && value.days.length > DAYS.length) throw new Error('storage is down');
+      return save(key, value, options);
+    },
+  };
+  assert.deepEqual((await world.apply(plan.planId)).failed, []);
+  assert.deepEqual(world.record().days, DAYS);
+
+  world.deps.kvs = world.kvs;
+  assert.deepEqual((await world.apply(plan.planId)).failed, []);
+  assert.deepEqual(world.record().days, [...DAYS, ...plan.addedDays]);
+});

@@ -24,7 +24,7 @@ import { planReschedule } from './engine/index.js';
 const result = planReschedule(schedule, disruption);
 ```
 
-`schedule` is a `Schedule`, `disruption` is a `Disruption` and `result` is a `PlanResult`. The function is synchronous, does not change its inputs, and always gives the same result for the same input. Callers validate the input first.
+`schedule` is a `Schedule`, `disruption` is a `Disruption` and `result` is a `PlanResult`. The function is synchronous, does not change its inputs, and always gives the same result for the same input. Callers validate the input first. An optional third argument, used only by `src/engine/extra-week.js`, gives the scenes as they were before a first planning step.
 
 - **Blocked:** a scene is blocked when its current day breaks the rain rule or a cast rule. `castUnavailable` and `castOut` both count.
 - **Moves:** `moves` lists only scenes whose date changes. A scene moved to make room for another has the reason `MAKE_ROOM`.

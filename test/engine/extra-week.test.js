@@ -98,3 +98,26 @@ test('a scene with a day moves to the extra week only to make room for one witho
   assert.match(result.moves[1].reasonText, /make room for scene 1/);
   assertValid(schedule, disruption, result);
 });
+
+test('a day is not treated as too full because of a scene that is leaving it', () => {
+  const [first, second] = ['2026-12-28', '2026-12-29'];
+  const scene = (sceneNumber, name, minutes, shootDate) => ({
+    id: String(sceneNumber), key: `RAIN-${sceneNumber}`, title: 'Test', sceneNumber, cast: [name],
+    location: 'Cafe', setting: 'INT', time: 'DAY', minutes, shootDate,
+  });
+  // Ann's scene has to leave the second day, and keeps its old date until it has a new one.
+  // Bob and Cat both need that day, and only Bob is also free in the extra week.
+  const schedule = {
+    days: [first, second],
+    castUnavailable: [],
+    scenes: [scene(1, 'Bob', 300, first), scene(2, 'Cat', 500, first), scene(3, 'Ann', 400, second)],
+  };
+  const out = (name, dates) => dates.map((date) => ({ name, date }));
+  const castOut = [...out('Ann', [first, second]), ...out('Bob', [first]), ...out('Cat', [first, ...extraWeekDays(schedule)])];
+  const disruption = { rainDates: [], castOut };
+
+  const result = plan(disruption, schedule);
+  assert.deepEqual(result.unscheduled, []);
+  assert.equal(result.moves.find((move) => move.sceneNumber === 2).toDate, second);
+  assertValid(schedule, disruption, result);
+});
