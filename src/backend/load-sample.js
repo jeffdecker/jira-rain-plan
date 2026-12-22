@@ -44,6 +44,13 @@ async function load(projectId, reset, jira, deps) {
       (recorded.has(String(issue.id)) || issue.fields.labels?.includes(SAMPLE_LABEL)),
   );
 
+  // Tickets that the user made into scenes are never sample scenes. A shoot made only of those
+  // must not get 14 fictional scenes mixed into it.
+  const samples = existing.filter((issue) => issue.properties[SCENE_PROPERTY_KEY].own !== true);
+  if (existing.length > 0 && samples.length === 0) {
+    throw new AppError(ERRORS.INVALID_INPUT, 'This project has its own scenes, so the sample shoot was not loaded.');
+  }
+
   const permissions = await jira.getPermissions(projectId, [
     'CREATE_ISSUES',
     'EDIT_ISSUES',
@@ -111,7 +118,7 @@ async function load(projectId, reset, jira, deps) {
     }
   }
 
-  if (reset) await restoreScenes(existing, sample, jira);
+  if (reset) await restoreScenes(samples, sample, jira);
 
   await saveShootRecord(projectId, { ...next, ...finalDetails }, deps);
   const { schedule } = await readShoot(projectId, jira, deps);
@@ -219,7 +226,8 @@ async function createScenes(projectId, scenes, jira) {
 
 /**
  * Puts existing sample scenes back to their original details. "existing" only holds issues
- * from the app's own record or with the sample label, each with a valid scene property.
+ * from the app's own record or with the sample label, each with a valid scene property, and
+ * none that the user made into a scene.
  */
 async function restoreScenes(existing, sample, jira) {
   const originals = new Map(sample.scenes.map((scene) => [scene.sceneNumber, scene]));
@@ -245,13 +253,15 @@ async function restoreScenes(existing, sample, jira) {
       failures += 1;
       return;
     }
-    // The title is part of what Reset restores, so a failure counts. The due date does not.
+    // The title is part of what Reset restores, so a failure counts.
     if (issue.fields.summary !== original.title) {
       const renamed = await jira.tryEditIssue(String(issue.id), { fields: { summary: original.title } });
       if (!renamed) failures += 1;
     }
     if (issue.fields.duedate !== original.shootDate) {
-      await jira.tryEditIssue(String(issue.id), { fields: { duedate: original.shootDate } });
+      const moved = await jira.tryEditIssue(String(issue.id), { fields: { duedate: original.shootDate } });
+      // Harmless without a due date, because the date in the scene property then counts.
+      if (!moved && issue.fields.duedate) failures += 1;
     }
   });
 

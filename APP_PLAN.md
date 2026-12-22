@@ -34,7 +34,8 @@ When a shoot day falls through, this person has to check every scene against cas
 | --- | --- |
 | Must have | Load sample shoot, stripboard, rain and cast-out controls, proposed plan with reasons, Approve and Discard |
 | Should have | Rovo agent with three actions, using the same scheduling engine |
-| Stretch | Edit scene details on any issue, rovo:mcp module, drag and drop |
+| Added December 22 | Extra week, Scene details on any ticket, due date as the shoot day, open a scene's ticket from the board |
+| Stretch | A Scene issue type with real Jira fields, rovo:mcp module, drag and drop |
 | Not today | Live weather data, Confluence call sheets, Teamwork Graph, Marketplace listing, cost estimates |
 
 ## Technical design
@@ -52,7 +53,7 @@ These are design decisions to verify against current Forge documentation while b
 | Scopes | Start with read:jira-work, write:jira-work and storage:app. Add others only if forge lint or a failed call shows they are needed. |
 | External services | None. No data leaves Atlassian, and no Forge LLM calls, which could be charged. |
 
-Read and write Jira as the current user, so that Jira permissions apply. The shoot day in the issue property is the source of truth. Also set the Jira due date when the project allows that field to be edited, and do not fail the approval if it cannot be set.
+Read and write Jira as the current user, so that Jira permissions apply. The shoot day is the issue's due date, so that people can also change it anywhere in Jira. A copy in the issue property is used only when an issue has no due date. (Changed December 22: the user wants Rain Plan to add to Jira, not to replace parts of it.)
 
 ### Scene record
 
@@ -62,7 +63,7 @@ Read and write Jira as the current user, so that Jira permissions apply. The sho
 - setting: INT or EXT
 - time: DAY or NIGHT
 - minutes: planned shooting time
-- shootDate: YYYY-MM-DD
+- shootDate: YYYY-MM-DD, used only when the issue has no due date
 
 ### Strip colors
 

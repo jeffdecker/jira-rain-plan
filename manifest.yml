@@ -9,6 +9,17 @@ modules:
       title: Rain Plan
       # The board has its own title. The default layout would add a second one above it.
       layout: blank
+  # "Scene details" on every ticket. Filling them in makes the ticket a scene. It is UI Kit
+  # (Atlassian's own components), so that it looks like the rest of the ticket.
+  jira:issueContext:
+    - key: scene-details
+      resource: scene-details
+      render: native
+      resolver:
+        function: board-resolver
+      title: Scene details
+      label: Cast, location, length
+      description: Cast, location and length of a scene, for planning the shoot in Rain Plan.
   # The Rovo agent. It answers in Rovo chat, and gets every scheduling fact from the actions.
   rovo:agent:
     - key: rain-plan-agent
@@ -109,13 +120,17 @@ modules:
       handler: actions.simulateDisruptionAction
     - key: agent-apply-plan
       handler: actions.applyPlanAction
-    # One backend function serves every invoke() call from the board. See src/index.js.
+    # One backend function serves every invoke() call from the board and the ticket. See
+    # src/index.js.
     - key: board-resolver
       handler: index.handler
 resources:
   - key: main-custom-ui
     # Built by Vite. Forge uploads this folder as it is, so run "npm run build" before deploying.
     path: static/main-custom-ui/build
+  - key: scene-details
+    # Forge bundles this one itself, so it needs no build step.
+    path: src/ticket/scene-details.jsx
   - key: agent-files
     path: static/agent
 permissions:

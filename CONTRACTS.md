@@ -44,10 +44,14 @@ Call them with `invoke(RESOLVERS.name, payload)` from `@forge/bridge`. The backe
 
 | Resolver | Payload | Success response |
 | --- | --- | --- |
-| `getSchedule` | none | `{ ok: true, schedule }` |
+| `getSchedule` | none | `{ ok: true, schedule, missing }` |
 | `loadSampleShoot` | `{ reset?: boolean }` | `{ ok: true, schedule, created }` |
 | `simulateDisruption` | `{ rainDates, castOut, extraWeek?: boolean }` | `{ ok: true, plan }` |
 | `applyPlan` | `{ planId }` | `{ ok: true, schedule, updated, failed }` |
+| `removeMissingScenes` | none | `{ ok: true, schedule, removed }` |
+| `getSceneDetails` | none | `{ ok: true, inShoot, scene, dueDate, knownCast }` |
+| `saveSceneDetails` | `{ cast, location, setting, time, minutes }` | same as `getSceneDetails` |
+| `removeScene` | none | same as `getSceneDetails` |
 
 Every expected failure returns `{ ok: false, error: { code, message } }`. `message` is ready to show to the user. The board must also handle `invoke` itself being rejected, for example by a timeout.
 
@@ -56,6 +60,9 @@ Every expected failure returns `{ ok: false, error: { code, message } }`. `messa
 - **`simulateDisruption`:** always send every disruption currently switched on, not just the latest one. It saves the plan but changes nothing in Jira.
 - **Extra week:** only when the user asks for it. With `extraWeek: true`, the current days are planned first (`src/engine/extra-week.js`). Only if a scene fits on none of them are the five weekdays after the last one opened, for that scene or for one that makes room for it. `plan.addedDays` lists the new days that the plan uses. They become shoot days when the plan is approved. Nobody's availability on them is known, so the board and the agent must say so.
 - **`applyPlan`:** the only resolver that applies a plan. `updated` and `failed` are lists of issue keys. If `failed` is not empty, the board offers a retry that calls `applyPlan` with the same `planId`.
+- **Shoot day:** the issue's due date, wherever in Jira it was set. The `shootDate` in the scene property is a copy that counts only if the issue has no due date, for example in a project without that field. Approve changes both in one request.
+- **Scene details on a ticket:** the last three calls come from the `jira:issueContext` section, and Forge's context says which ticket. `saveSceneDetails` makes the ticket a scene of the shoot, or changes its details, and is safe to repeat. It needs a due date. It never creates, renames or moves an issue: that is Jira's job. The backend chooses the scene number, and keeps the sample's numbers free in a shoot that has sample scenes. Tickets that a user made into scenes carry `own: true` in their property, and loading or resetting the sample shoot never changes them. `removeScene` takes the ticket out of the shoot and changes nothing in Jira.
+- **Missing scenes:** `missing` counts recorded scenes that Jira did not return, because they were deleted or are hidden from this user. No plan is made or applied while there are any. `removeMissingScenes` takes them out of the shoot, and only a project admin may do that.
 - **Staying up to date:** the board calls `getSchedule` every 5 seconds while its tab is visible, and shows what changed. It never swaps an open proposal: it says that the schedule changed and offers a reload.
 - **One week at a time:** the board shows one calendar week, with arrows to move between weeks. If a proposal moves scenes into a week that is not on screen, it says so.
 - **Discard:** happens only in the board. The saved plan expires by itself.
@@ -73,7 +80,7 @@ Every expected failure returns `{ ok: false, error: { code, message } }`. `messa
 
 **Fingerprint check:** use `fingerprintSchedule` from `src/shared/fingerprint.js`. After a partly failed apply, save the fingerprint of the base schedule with the successful moves applied. A retry then writes only the remaining moves, and still refuses if anyone else changed the schedule.
 
-**Jira calls:** always as the current user, through `asUser()`. Set the label and the due date only if the project allows those fields, and never fail because of them.
+**Jira calls:** always as the current user, through `asUser()`. When creating the sample, set the label and the due date only if the project allows those fields.
 
 ## Board (track B)
 

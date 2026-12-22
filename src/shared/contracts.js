@@ -11,12 +11,16 @@ export const RESOLVERS = Object.freeze({
   loadSampleShoot: 'loadSampleShoot',
   simulateDisruption: 'simulateDisruption',
   applyPlan: 'applyPlan',
+  getSceneDetails: 'getSceneDetails',
+  saveSceneDetails: 'saveSceneDetails',
+  removeScene: 'removeScene',
+  removeMissingScenes: 'removeMissingScenes',
 });
 
 /** The rovo:agent in manifest.yml. The board needs both to open Rovo chat with our agent. */
 export const AGENT = Object.freeze({ key: 'rain-plan-agent', name: 'Rain Plan' });
 
-/** Issue property that holds a scene's details. Its shootDate is the source of truth. */
+/** Issue property that holds a scene's details. The shoot day is the issue's due date. */
 export const SCENE_PROPERTY_KEY = 'rain-plan-scene';
 
 /** Jira label on every issue created by "Load sample shoot". */
@@ -59,7 +63,8 @@ export const ERRORS = Object.freeze({
  * @property {'INT'|'EXT'} setting
  * @property {'DAY'|'NIGHT'} time
  * @property {number} minutes
- * @property {string} shootDate YYYY-MM-DD
+ * @property {string} shootDate YYYY-MM-DD. Counts only while the issue has no due date.
+ * @property {true} [own] Only on tickets that the user made into scenes, which the sample shoot never touches
  */
 
 /**

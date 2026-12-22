@@ -40,4 +40,5 @@ export const getSchedule = () => call(RESOLVERS.getSchedule);
 export const loadSampleShoot = (reset) => call(RESOLVERS.loadSampleShoot, { reset });
 export const simulateDisruption = ({ rainDates, castOut, extraWeek }) =>
   call(RESOLVERS.simulateDisruption, { rainDates, castOut, extraWeek });
+export const removeMissingScenes = () => call(RESOLVERS.removeMissingScenes);
 export const applyPlan = (planId) => call(RESOLVERS.applyPlan, { planId });

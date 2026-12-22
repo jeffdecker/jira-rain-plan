@@ -1,5 +1,6 @@
 import React from 'react';
 import { formatDay } from '../../../../src/shared/dates.js';
+import { openIssue } from '../api/issue.js';
 import { reasonSentence, sceneType } from '../lib/plan.js';
 
 /** One scene. Its color follows its type, which is also printed as text. */
@@ -20,6 +21,11 @@ export default function Strip({ scene }) {
         {scene.cast.join(', ')}
       </p>
       <p className="strip__minutes">{scene.minutes} min</p>
+      <div className="strip__actions">
+        <button type="button" onClick={() => openIssue(scene.key)} aria-label={`Open scene ${scene.sceneNumber} in Jira, ${scene.key}`}>
+          {scene.key}
+        </button>
+      </div>
       {move && (
         <div className="strip__move">
           <p className="strip__from">

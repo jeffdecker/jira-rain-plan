@@ -337,6 +337,18 @@ legend {
   outline-offset: 1px;
   animation: arrive 0.45s ease-out;
 }
+.strip__actions { margin-top: 4px; }
+.strip__actions button {
+  font: inherit;
+  font-size: 12px;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.strip__actions button:focus-visible { outline-color: var(--ink); }
 .strip__move {
   border-top: 1px solid rgb(20 33 46 / 40%);
   margin-top: 6px;

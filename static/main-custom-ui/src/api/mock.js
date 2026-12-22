@@ -15,6 +15,7 @@
  *   empty, slow, loadError, loadReject, simError, simReject, notOptimal,
  *   partial (Approve partly fails, Retry works), changed (SCHEDULE_CHANGED),
  *   applyReject, expired, retryExpired (with partial: the Retry finds the plan expired),
+ *   missing (one scene cannot be read),
  *   overbooked (Monday starts over the daily limit)
  */
 import { ERRORS, REASONS, RESOLVERS } from '../../../../src/shared/contracts.js';
@@ -43,7 +44,7 @@ export async function mockInvoke(name, payload) {
   if (name === RESOLVERS.getSchedule) {
     if (flags.has('loadReject')) throw new Error('mock timeout');
     if (flags.has('loadError')) return fail(ERRORS.NO_PERMISSION, 'You do not have permission to see the issues in this project.');
-    return { ok: true, schedule: copy(schedule) };
+    return { ok: true, schedule: copy(schedule), missing: flags.has('missing') ? 1 : 0 };
   }
 
   if (name === RESOLVERS.loadSampleShoot) {

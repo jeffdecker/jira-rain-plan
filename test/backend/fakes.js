@@ -137,7 +137,10 @@ export function fakeJira() {
       if (!issue) return reply(404);
       if (!jira.canEdit) return reply(403);
       if (property) issue.property = body;
-      else Object.assign(issue, body.fields);
+      else {
+        Object.assign(issue, body.fields);
+        if (body.properties) issue.property = body.properties[0].value;
+      }
       return reply(204);
     }
     throw new Error(`The fake Jira has no ${method} ${path}`);
@@ -210,10 +213,10 @@ export function setup({ targets = { 10: 0, 11: 1 } } = {}) {
   };
   const resolvers = createResolvers(world.deps);
 
-  world.call = (name, payload = {}, { projectId = PROJECT, accountId = USER } = {}) =>
+  world.call = (name, payload = {}, { projectId = PROJECT, accountId = USER, issue } = {}) =>
     resolvers[name]({
       payload,
-      context: { accountId, extension: { project: { id: projectId, key: 'RAIN' } } },
+      context: { accountId, extension: { project: { id: projectId, key: 'RAIN' }, ...(issue && { issue: { id: issue.id } }) } },
     });
   world.load = (payload, who) => world.call(RESOLVERS.loadSampleShoot, payload, who);
   world.read = (who) => world.call(RESOLVERS.getSchedule, {}, who);
@@ -231,10 +234,10 @@ export function setup({ targets = { 10: 0, 11: 1 } } = {}) {
   return world;
 }
 
-/** An intercept that answers with a status for property writes to the given scenes. */
+/** An intercept that answers with a status for writes to the given scenes. */
 export function failSceneWrites(jira, status, numbers) {
   return (call) => {
-    const id = call.path.match(/\/issue\/(\d+)\/properties\//)?.[1];
+    const id = call.path.match(/\/issue\/(\d+)/)?.[1];
     if (call.method === 'PUT' && id && numbers.includes(jira.issues.get(id).property.sceneNumber)) {
       return reply(status);
     }

@@ -27,6 +27,8 @@ function prune(disruption, schedule) {
 
 export function useBoard() {
   const [schedule, setSchedule] = useState(null);
+  // How many scenes of the shoot Jira did not return: deleted, or hidden from this user.
+  const [missing, setMissing] = useState(0);
   const [loadError, setLoadError] = useState('');
   const [disruption, setDisruption] = useState(NOTHING);
   // The latest answer to a simulation, remembered together with what was asked.
@@ -65,6 +67,7 @@ export function useBoard() {
         const response = await backend.getSchedule();
         if (response.ok) {
           setSchedule(response.schedule);
+          setMissing(response.missing);
           setNotice(null);
           // A new object, even with the same marks, makes the effect below plan again.
           setDisruption((current) => ({ ...prune(marksToPlan(current), response.schedule) }));
@@ -111,6 +114,7 @@ export function useBoard() {
         // If the user started something meanwhile, this answer may already be out of date.
         if (!stopped && response.ok && !running.current && runs.current === runsBefore) {
           const now = latest.current;
+          setMissing(response.missing);
           const update = backgroundUpdate({
             shown: now.schedule,
             latest: response.schedule,
@@ -204,6 +208,19 @@ export function useBoard() {
       setNotice((old) => ({ kind, planId, message, previous: old?.kind === 'partial' ? old : old?.previous }));
     });
 
+  const removeMissing = () =>
+    exclusive('missing', async () => {
+      const response = await backend.removeMissingScenes();
+      if (!response.ok) {
+        setNotice({ kind: 'error', message: response.error.message });
+        return;
+      }
+      setSchedule(response.schedule);
+      setMissing(0);
+      setDisruption((current) => ({ ...prune(current, response.schedule) }));
+      setNotice({ kind: 'success', message: `${count(response.removed, 'missing scene')} taken out of the shoot.` });
+    });
+
   const loadSample = (reset) =>
     exclusive('sample', async () => {
       setNotice(null);
@@ -225,8 +242,8 @@ export function useBoard() {
     });
 
   return {
-    schedule, loadError, disruption, plan, planError, planning, busy, notice,
-    reload, toggleRain, addCastOut, removeCastOut, setExtraWeek, discard, planAgain, approve, loadSample,
+    schedule, missing, loadError, disruption, plan, planError, planning, busy, notice,
+    reload, toggleRain, addCastOut, removeCastOut, setExtraWeek, discard, planAgain, approve, loadSample, removeMissing,
     dismiss: () => {
       unfinished.current = NOTHING;
       setNotice(null);

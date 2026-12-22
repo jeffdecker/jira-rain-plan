@@ -29,9 +29,19 @@ export function isSceneInProject(issue, projectId) {
   return String(issue.fields?.project?.id) === projectId && isSceneRecord(issue.properties?.[SCENE_PROPERTY_KEY]);
 }
 
+/**
+ * The shoot day is the issue's due date, so that people can change it anywhere in Jira. The
+ * date in the scene property counts only if there is no due date: some projects do not have
+ * that field, and somebody may have cleared it.
+ */
+function shootDateOf(issue) {
+  const { duedate } = issue.fields;
+  return isValidDate(duedate) ? duedate : issue.properties[SCENE_PROPERTY_KEY].shootDate;
+}
+
 /** A Scene as described in contracts.js: the listed fields only. */
 function toScene(issue) {
-  const { sceneNumber, cast, location, setting, time, minutes, shootDate } = issue.properties[SCENE_PROPERTY_KEY];
+  const { sceneNumber, cast, location, setting, time, minutes, own } = issue.properties[SCENE_PROPERTY_KEY];
   return {
     id: String(issue.id),
     key: issue.key,
@@ -42,7 +52,8 @@ function toScene(issue) {
     setting,
     time,
     minutes,
-    shootDate,
+    shootDate: shootDateOf(issue),
+    ...(own === true && { own }),
   };
 }
 
@@ -60,15 +71,15 @@ export async function saveShootRecord(projectId, record, { kvs }) {
 }
 
 /**
- * @returns the record, the Schedule, the raw scene issues by ID, and unreadableCount: how
- * many recorded scenes Jira did not return (deleted, or hidden from this user).
+ * @returns the record, the Schedule, the raw scene issues by ID, and missingIds: the
+ * recorded scenes that Jira did not return (deleted, or hidden from this user).
  */
 export async function readShoot(projectId, jira, deps) {
   const record = await loadShootRecord(projectId, deps);
   const issues = await jira.fetchIssues(record.sceneIssueIds);
 
   const returned = new Set(issues.map((issue) => String(issue.id)));
-  const unreadableCount = record.sceneIssueIds.filter((id) => !returned.has(id)).length;
+  const missingIds = record.sceneIssueIds.filter((id) => !returned.has(id));
 
   // Issues that moved to another project, or lost their scene details, are skipped.
   const sceneIssues = issues.filter((issue) => isSceneInProject(issue, projectId));
@@ -89,7 +100,7 @@ export async function readShoot(projectId, jira, deps) {
     record,
     schedule,
     issuesById: new Map(sceneIssues.map((issue) => [String(issue.id), issue])),
-    unreadableCount,
+    missingIds,
   };
 }
 
@@ -99,12 +110,12 @@ export async function readShoot(projectId, jira, deps) {
  */
 export async function readCompleteShoot(projectId, jira, deps) {
   const shoot = await readShoot(projectId, jira, deps);
-  if (shoot.unreadableCount > 0) {
+  if (shoot.missingIds.length > 0) {
     throw new AppError(
       ERRORS.NO_PERMISSION,
-      `${shoot.unreadableCount} scene(s) in this shoot can't be read. They were deleted, or you don't ` +
-        'have permission to see them, so no plan was made or applied. If they were deleted, a project ' +
-        'admin can load or reset the sample shoot to replace them.',
+      `${shoot.missingIds.length} scene(s) in this shoot can't be read. They were deleted, or you don't ` +
+        'have permission to see them, so nothing was changed. If they were deleted, a project admin can ' +
+        'take them out of the shoot on the Rain Plan page.',
     );
   }
   return shoot;

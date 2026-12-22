@@ -172,6 +172,25 @@ export function createJira({ requestJira, now, sleep, deadline = now() + TIME_BU
     },
 
     /**
+     * Moves a scene to value.shootDate: the due date and the scene property change in one
+     * request, so both are saved or neither is. Some projects have no due date. There, the
+     * date in the property is the only one.
+     */
+    async moveScene(issueId, value, hasDueDate) {
+      const response = await send(route`/rest/api/3/issue/${issueId}`, {
+        method: 'PUT',
+        body: { fields: { duedate: value.shootDate }, properties: [{ key: SCENE_PROPERTY_KEY, value }] },
+      });
+      if (response.ok) return;
+      if (response.status === 400 && !hasDueDate) {
+        await this.setSceneProperty(issueId, value);
+        return;
+      }
+      console.warn('Moving a scene failed with status', response.status);
+      throw errorFor(response.status);
+    },
+
+    /**
      * Sets fields such as the due date or summary. A project may not allow a field, so the
      * callers treat a failure here as harmless. Returns false if it did not work.
      */
