@@ -6,7 +6,7 @@ import { ERRORS, SCENE_PROPERTY_KEY, storageKeys } from '../shared/contracts.js'
 import { fingerprintSchedule } from '../shared/fingerprint.js';
 import { forEachLimited } from './concurrency.js';
 import { defaultDeps } from './defaults.js';
-import { AppError, isConsentError, NO_PERMISSION_MESSAGE } from './errors.js';
+import { AppError, NO_PERMISSION_MESSAGE } from './errors.js';
 import { createJira } from './jira.js';
 import { withProjectLock } from './lock.js';
 import { readCompleteShoot, saveShootRecord } from './shoot.js';
@@ -87,7 +87,6 @@ async function apply(actor, planId, jira, deps) {
       // Change the date only, and keep every other field of the property.
       await jira.setSceneProperty(move.id, { ...property, shootDate: move.toDate });
     } catch (error) {
-      if (isConsentError(error)) throw error;
       if (error.code === ERRORS.NO_PERMISSION) refused.add(move.id);
       return;
     }

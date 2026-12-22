@@ -10,7 +10,7 @@ import { addDays, nextMonday } from '../shared/dates.js';
 import { buildSampleShoot } from '../shared/sample-shoot.js';
 import { forEachLimited } from './concurrency.js';
 import { defaultDeps } from './defaults.js';
-import { AppError, isConsentError, NO_PERMISSION_MESSAGE } from './errors.js';
+import { AppError, NO_PERMISSION_MESSAGE } from './errors.js';
 import { createJira } from './jira.js';
 import { withProjectLock } from './lock.js';
 import { isSceneInProject, loadShootRecord, readShoot, saveShootRecord } from './shoot.js';
@@ -241,8 +241,7 @@ async function restoreScenes(existing, sample, jira) {
     try {
       // Spread "current" first so that any extra fields in the property survive.
       if (changed) await jira.setSceneProperty(String(issue.id), { ...current, ...wanted });
-    } catch (error) {
-      if (isConsentError(error)) throw error;
+    } catch {
       failures += 1;
       return;
     }
