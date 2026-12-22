@@ -6,6 +6,14 @@ Every item starts with its owner. "You" means a person has to do it. "Claude Cod
 
 Already finished: the idea, and a 1500 x 1000 thumbnail (rain-plan-thumbnail.png, in the Claude chat).
 
+## Where we are (10:35 AM)
+
+- **Done:** Phases 1 to 3, and all the building in Phases 4 and 5. The board and the Rovo agent work on the demo site (development version 2.7.0).
+- **Waiting for you:** Try the board and the agent (the three open "You" items in Phases 4 and 5), and say yes to the production deploy.
+- **Next:** Phase 6: deploy to production, create the install link, write README.md.
+- **Not started:** Phase 7 (video and screenshots) and Phase 8 (Devpost text and submission).
+- **Not tested:** The app in production, a user without permission, and an approval that only partly succeeds.
+
 ## Rules for Claude Code
 
 - Read the App plan tab in full before writing code.
@@ -55,7 +63,7 @@ Already finished: the idea, and a 1500 x 1000 thumbnail (rain-plan-thumbnail.png
 - [x] Claude Code: Add empty, loading and error states, including a clear message when the user lacks permission.
 - [x] Claude Code: Deploy, then run the rain and sick-actor scenarios on the demo site.
 - [ ] You: Click through the board as a first-time user and list anything confusing.
-- [ ] You: Decision at 11:30 AM. If the board does not work end to end, skip Phase 5 and the Best Agents bonus.
+- [x] You: Decision at 11:30 AM. If the board does not work end to end, skip Phase 5 and the Best Agents bonus. Decided early: the board works, so the agent went ahead.
 
 ## Phase 5: Rovo agent (11:30 AM to 12:30 PM)
 
@@ -68,8 +76,8 @@ Already finished: the idea, and a 1500 x 1000 thumbnail (rain-plan-thumbnail.png
 
 ## Phase 6: Production and install link (12:30 to 1:15 PM)
 
-- [ ] Claude Code: Run the tests and forge lint, then remove debug logging.
-- [ ] Claude Code: Check that the manifest has no license entry, because a licensed app cannot be shared by link.
+- [x] Claude Code: Run the tests and forge lint, then remove debug logging. Only failure messages are still logged.
+- [x] Claude Code: Check that the manifest has no license entry, because a licensed app cannot be shared by link.
 - [ ] Claude Code: Run forge deploy -e production.
 - [ ] You: In the developer console, open the app, then Distribution > Edit > Sharing. Fill in the details, save, select Jira, and copy the installation link.
 - [ ] You: Do not submit the app to the Marketplace today. That blocks sharing by link.
