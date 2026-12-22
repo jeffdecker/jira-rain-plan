@@ -6,9 +6,9 @@ Every item starts with its owner. "You" means a person has to do it. "Claude Cod
 
 Already finished: the idea, and a 1500 x 1000 thumbnail (rain-plan-thumbnail.png, in the Claude chat).
 
-## Where we are (11:15 AM)
+## Where we are (11:29 AM)
 
-- **Done:** Phases 1 to 3, and all the building in Phases 4 and 5. The board and the Rovo agent work on the demo site (development version 2.11.0).
+- **Done:** Phases 1 to 3, and all the building in Phases 4 and 5. The board and the Rovo agent work on the demo site (development version 2.12.0).
 - **Waiting for you:** Try the board and the agent, using the board's new "Ask the Rain Plan agent" button (the three open "You" items in Phases 4 and 5), and say yes to the production deploy.
 - **Next:** Phase 6: deploy to production, create the install link, write README.md.
 - **Not started:** Phase 7 (video and screenshots) and Phase 8 (Devpost text and submission).
@@ -74,6 +74,7 @@ Already finished: the idea, and a 1500 x 1000 thumbnail (rain-plan-thumbnail.png
 - [x] Claude Code: Add an "Ask the Rain Plan agent" button to the board, because Jira's Ask Rovo button opens the general assistant.
 - [x] Claude Code: Make the board update itself when the agent or someone in Jira changes the schedule.
 - [x] Claude Code: Show which scenes move on Rovo's confirmation card.
+- [x] Claude Code: Let the shoot be extended by a week when scenes fit on no current day, for example for jury duty.
 - [ ] Claude Code (Stretch): Let users add or edit scene details on their own Jira issues.
 - [ ] Claude Code (Stretch): Expose the read-only actions through a rovo:mcp module.
 
