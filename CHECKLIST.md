@@ -6,10 +6,10 @@ Every item starts with its owner. "You" means a person has to do it. "Claude Cod
 
 Already finished: the idea, and a 1500 x 1000 thumbnail (rain-plan-thumbnail.png, in the Claude chat).
 
-## Where we are (1:07 PM)
+## Where we are (1:18 PM)
 
 - **Done:** Phases 1 to 5. Production runs version 2.3.0, with everything that was built. The last addition was a comment on each moved ticket that says why it moved. README.md is written.
-- **Waiting for you:** Open the installation link (in DEVPOST.md) in a private window, install the production app on another site, and repeat the rain scenario (Phase 6).
+- **Waiting for you:** Production is installed on the demo site, next to the development version. Still to do: try the installation link once on a site without Rain Plan, because the demo site was refused as "already installed" (Phase 6).
 - **Next:** Record the video from VIDEO_SCRIPT.md, take the screenshots, then paste DEVPOST.md into Devpost and submit. Features are frozen, so only bugs get fixed.
 - **Known limit:** The planner does not check today's date, so once a shoot is under way it could propose a day that has passed. The video is set before the shoot starts.
 - **Not tested:** The app in production, a site without Rovo, a user without permission, an approval that only partly succeeds, a shoot without the sample, and taking a deleted scene out of the shoot on a real site.
