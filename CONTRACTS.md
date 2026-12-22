@@ -55,6 +55,7 @@ Every expected failure returns `{ ok: false, error: { code, message } }`. `messa
 - **`loadSampleShoot`:** creates only the sample scenes that are missing, dated with `nextMonday`. `created` is how many it made. With `reset: true` it also puts existing sample scenes back to their original details, dated to the coming week, so that the demo can be repeated.
 - **`simulateDisruption`:** always send every disruption currently switched on, not just the latest one. It saves the plan but changes nothing in Jira.
 - **`applyPlan`:** the only resolver that applies a plan. `updated` and `failed` are lists of issue keys. If `failed` is not empty, the board offers a retry that calls `applyPlan` with the same `planId`.
+- **Staying up to date:** the board calls `getSchedule` every 5 seconds while its tab is visible, and shows what changed. It never swaps an open proposal: it says that the schedule changed and offers a reload.
 - **Discard:** happens only in the board. The saved plan expires by itself.
 - **Unscheduled scenes:** Approve does not change them in Jira. The board must say that they keep their old date and still need a decision.
 
