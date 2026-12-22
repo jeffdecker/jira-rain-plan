@@ -54,7 +54,7 @@ $$(\text{unscheduled scenes},\ \text{moved scenes},\ \text{locations per day, ad
 
 So it places as many scenes as it can, then moves as few as it can, then avoids extra location changes. Any remaining ties go to the earliest dates, so the same question always gets the same plan. If a search is too large to finish, the app says "Best plan found" instead of claiming the fewest moves.
 
-I checked the engine against a brute-force solver on 2,000 random schedules, and the results matched. The project has 120 automated tests. I built it with Claude Code as a coding agent.
+I checked the engine against a brute-force solver on 2,000 random schedules, and the results matched. The project has 122 automated tests. I built it with Claude Code as a coding agent.
 
 ## Challenges I faced
 

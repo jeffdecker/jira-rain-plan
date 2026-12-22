@@ -6,9 +6,9 @@ Every item starts with its owner. "You" means a person has to do it. "Claude Cod
 
 Already finished: the idea, and a 1500 x 1000 thumbnail (rain-plan-thumbnail.png, in the Claude chat).
 
-## Where we are (12:40 PM)
+## Where we are (12:56 PM)
 
-- **Done:** Phases 1 to 5, except your three checks below. Production runs version 2.2.0, with everything that was built. The last additions were five rain dates at a time and week numbers that follow the calendar. README.md is written.
+- **Done:** Phases 1 to 5, except your three checks below. Production runs version 2.3.0, with everything that was built. The last addition was a comment on each moved ticket that says why it moved. README.md is written.
 - **Waiting for you:** Create the installation link and install the production app on another site (Phase 6). Then the three open "You" items in Phases 4 and 5.
 - **Next:** Record the video from VIDEO_SCRIPT.md, take the screenshots, then paste DEVPOST.md into Devpost and submit. Features are frozen, so only bugs get fixed.
 - **Known limit:** The planner does not check today's date, so once a shoot is under way it could propose a day that has passed. The video is set before the shoot starts.
@@ -77,7 +77,7 @@ Already finished: the idea, and a 1500 x 1000 thumbnail (rain-plan-thumbnail.png
 - [x] Claude Code: Let the shoot be extended by a week when scenes fit on no current day, for example for jury duty.
 - [x] Claude Code: Show one week at a time on the board, with arrows to move between weeks.
 - [x] Claude Code (Stretch): Let users add or edit scene details on their own Jira issues.
-- [x] Claude Code: Record on each moved ticket why it moved, as a Jira comment. Production gets it with your approval.
+- [x] Claude Code: Record on each moved ticket why it moved, as a Jira comment. In production since 12:55 PM.
 - [ ] Claude Code (Stretch, after the hackathon): A Scene issue type with real Jira fields.
 - [ ] Claude Code (Stretch): Expose the read-only actions through a rovo:mcp module.
 
