@@ -24,9 +24,13 @@ function errorFor(status) {
   return new AppError(ERRORS.JIRA_ERROR, message);
 }
 
-/** Make one of these per invocation: the time budget starts when it is created. */
-export function createJira({ requestJira, now, sleep }) {
-  const deadline = now() + TIME_BUDGET_MS;
+/** For an invocation that calls several core functions: they then share one time budget. */
+export function withDeadline(deps) {
+  return { ...deps, deadline: deps.now() + TIME_BUDGET_MS };
+}
+
+/** The time budget starts when this is created, unless deps already carry a deadline. */
+export function createJira({ requestJira, now, sleep, deadline = now() + TIME_BUDGET_MS }) {
 
   /** One request. A 429 means "not done, ask again later", so it is safe to repeat. */
   async function send(path, { method = 'GET', body } = {}) {

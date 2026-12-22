@@ -14,7 +14,7 @@ import { applyPlan, findOwnPlan } from './backend/apply.js';
 import { defaultDeps } from './backend/defaults.js';
 import { AppError, respond } from './backend/errors.js';
 import { getSchedule } from './backend/get-schedule.js';
-import { createJira } from './backend/jira.js';
+import { createJira, withDeadline } from './backend/jira.js';
 import { findProject } from './backend/project.js';
 import { simulateDisruption } from './backend/simulate.js';
 import { ERRORS } from './shared/contracts.js';
@@ -86,10 +86,20 @@ function parseCastOut(value) {
   });
 }
 
-/** Lets "maya" mean "Maya". A name that matches nobody is left for the backend to refuse. */
+/**
+ * Lets "maya" mean "Maya". An exact name always wins. A name that fits two people is refused
+ * rather than guessed, and one that fits nobody is left for the backend to refuse.
+ */
 function spellAsInShoot(castOut, cast) {
   const plain = (name) => name.replace(/\s+/g, '').toLowerCase();
-  return castOut.map(({ name, date }) => ({ name: cast.find((c) => plain(c) === plain(name)) ?? name, date }));
+  return castOut.map(({ name, date }) => {
+    if (cast.includes(name)) return { name, date };
+    const matches = cast.filter((member) => plain(member) === plain(name));
+    if (matches.length > 1) {
+      throw invalid(`"${name}" could mean ${matches.join(' or ')}. Ask the user which one, and spell it exactly.`);
+    }
+    return { name: matches[0] ?? name, date };
+  });
 }
 
 const castOf = (schedule) => [...new Set(schedule.scenes.flatMap((scene) => scene.cast))].sort();
@@ -162,7 +172,9 @@ function describePlan(projectKey, plan, schedule) {
 function describeApplied({ schedule, updated, failed }) {
   const byKey = new Map(schedule.scenes.map((scene) => [scene.key, scene]));
   const list = (keys) => keys.map((key) => byKey.get(key)).map((scene) => ({ ...label(scene), ...dated(scene.shootDate) }));
-  let message = 'Every scene in the plan is now on its new shoot date in Jira.';
+  let message = 
+    'Every scene that the plan moves is now on its new shoot date in Jira. Any unscheduled scenes keep their ' +
+    'old date and still need a decision.';
   if (failed.length > 0) {
     message =
       `Only part of the plan was applied: ${updated.length} scene(s) are on their new date and ${failed.length} are not. ` +
@@ -173,13 +185,19 @@ function describeApplied({ schedule, updated, failed }) {
   return { message, updated: list(updated), notUpdated: list(failed) };
 }
 
-/** @param deps the outside world, so that tests can pass fakes. See backend/defaults.js. */
+/**
+ * Each action makes several backend calls. They must share one time budget, because Forge
+ * limits the action as a whole. So every action starts with withDeadline().
+ *
+ * @param deps the outside world, so that tests can pass fakes. See backend/defaults.js.
+ */
 export function createActions(deps = defaultDeps) {
   return {
     getScheduleAction: (payload, context) =>
       answer(async () => {
-        const actor = await actorFor(payload, context, deps);
-        const { schedule } = await getSchedule(actor, undefined, deps);
+        const shared = withDeadline(deps);
+        const actor = await actorFor(payload, context, shared);
+        const { schedule } = await getSchedule(actor, undefined, shared);
         return describeSchedule(actor.projectKey, schedule);
       }),
 
@@ -192,12 +210,14 @@ export function createActions(deps = defaultDeps) {
           throw invalid('Give at least one disruption: rainDates, castOut or both. Ask the user if it is unclear.');
         }
 
-        const actor = await actorFor(payload, context, deps);
-        const { schedule } = await getSchedule(actor, undefined, deps);
+        const shared = withDeadline(deps);
+        const actor = await actorFor(payload, context, shared);
+        const { schedule } = await getSchedule(actor, undefined, shared);
         const cast = castOf(schedule);
+        const input = { rainDates, castOut: spellAsInShoot(castOut, cast) };
         let plan;
         try {
-          ({ plan } = await simulateDisruption(actor, { rainDates, castOut: spellAsInShoot(castOut, cast) }, deps));
+          ({ plan } = await simulateDisruption(actor, input, shared));
         } catch (error) {
           // Tell the agent what would have been accepted, so that it can correct itself.
           if (error.code !== ERRORS.INVALID_INPUT || cast.length === 0) throw error;
@@ -217,7 +237,7 @@ export function createActions(deps = defaultDeps) {
         const planId = readText(payload?.planId, 'planId');
         // The project comes from the saved plan, never from the chat.
         const { projectId } = await findOwnPlan(accountId, planId, deps);
-        return describeApplied(await applyPlan({ projectId, accountId }, { planId }, deps));
+        return describeApplied(await applyPlan({ projectId, accountId }, { planId }, withDeadline(deps)));
       }),
   };
 }

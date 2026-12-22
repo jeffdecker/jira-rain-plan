@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { createActions } from '../../src/actions.js';
 import { planReschedule } from '../../src/engine/index.js';
 import { formatDay } from '../../src/shared/dates.js';
-import { DAYS, failSceneWrites, PROJECT, setup, USER } from '../backend/fakes.js';
+import { DAYS, failSceneWrites, PROJECT, reply, setup, USER } from '../backend/fakes.js';
 
 const [MON, , WED, THU] = DAYS;
 const who = { accountId: USER };
@@ -175,7 +175,7 @@ test('an approved plan is applied', async () => {
   const result = await w.approve(planId);
 
   assert.equal(result.ok, true);
-  assert.match(result.message, /Every scene/);
+  assert.match(result.message, /Every scene that the plan moves.*unscheduled scenes keep their old date/);
   assert.deepEqual(result.updated.map((s) => [s.sceneNumber, s.date]), moves.map((m) => [m.sceneNumber, m.to.date]));
   assert.deepEqual(result.notUpdated, []);
   assert.equal(w.jira.scene(10).property.shootDate, moves[0].to.date);
@@ -231,4 +231,33 @@ test('consent errors reach Forge, and other surprises stay private', async (t) =
     throw Object.assign(new Error('consent'), { name: 'NEEDS_AUTHENTICATION_ERR' });
   };
   await assert.rejects(createActions(w.deps).getScheduleAction({ projectKey: 'RAIN' }, who), /consent/);
+});
+
+test('an exact cast name wins, and a name that fits two people is refused', async () => {
+  const w = await world();
+  w.jira.scene(1).property.cast = ['Ann A', 'Anna'];
+  const exact = await w.plan({ projectKey: 'RAIN', castOut: `Anna:${MON}` });
+  assert.deepEqual(exact.disruption.castOut.map((c) => c.name), ['Anna']);
+
+  const unclear = await w.plan({ projectKey: 'RAIN', castOut: `anna:${MON}` });
+  assert.equal(unclear.ok, false);
+  assert.match(unclear.message, /could mean Ann A or Anna/);
+});
+
+test('the Jira calls of one action share one time budget', async () => {
+  const w = await world();
+  const started = w.time;
+  const limited = new Map();
+  // Every request is told twice to wait 8 seconds.
+  w.jira.intercept = (call) => {
+    const times = limited.get(call.path) ?? 0;
+    limited.set(call.path, times + 1);
+    if (times < 2) return reply(429, {}, { 'Retry-After': '8' });
+  };
+
+  const result = await w.plan();
+
+  assert.equal(result.ok, false);
+  assert.match(result.message, /too many requests/);
+  assert.ok(w.time - started < 18_000, `waited ${w.time - started} ms`);
 });
