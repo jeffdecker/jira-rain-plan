@@ -90,13 +90,14 @@ Three action functions in `src/actions.js`, called by Rovo as `(payload, context
 | --- | --- | --- |
 | `getScheduleAction` | `{ projectKey? }` | `getSchedule` |
 | `simulateDisruptionAction` | `{ projectKey?, rainDates?, castOut? }` | `simulateDisruption` |
-| `applyPlanAction` | `{ planId }` | `applyPlan` |
+| `applyPlanAction` | `{ changes, planId }` | `applyPlan` |
 
 - **Inputs are untrusted:** an AI model writes them. All are text, and any can be missing, empty or wrong. Reject what does not parse, with a message that tells the agent how to correct it.
 - **Text formats:** `rainDates` is `YYYY-MM-DD` values separated by commas. `castOut` is `Name:YYYY-MM-DD` entries separated by commas. Ignore spaces and the case of names. At least one disruption is needed.
 - **Project:** use `projectKey` if given, otherwise the project in `payload.context.jira`. Look it up in Jira as the current user, which also checks that they can see it, and use the ID that Jira returns.
 - **User:** only from the function `context`, never from the payload.
 - **Applying:** `applyPlanAction` gets the project from the saved plan, after checking that the plan belongs to this user. All other checks in `applyPlan` stay as they are.
+- **Confirmation card:** Rovo shows an UPDATE action's name and inputs, and the user confirms them. So a plan comes with a one-line `changes` summary, the agent copies it into `applyPlanAction`, and a summary that does not match the saved plan is refused.
 - **Results:** `{ ok: true, ... }` or `{ ok: false, message }`. Keep them small and easy to retell: scene numbers, titles, issue keys, reasons, and every date both as `YYYY-MM-DD` and as `formatDay` text. A simulation says that nothing has been saved, and whether the plan is the best possible or only the best found. Unscheduled scenes say that they keep their old date.
 - **Prompt:** get every scheduling fact from the actions, never work out a schedule, show the plan and ask before applying it, and treat only a clear yes in a later message as approval. If a new disruption is mentioned, make a new plan that includes all of them.
 

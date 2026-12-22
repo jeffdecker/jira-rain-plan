@@ -72,7 +72,8 @@ modules:
             Absences as Name:YYYY-MM-DD, separated by commas, one entry per person per day.
             Example Maya:2026-12-30,Theo:2026-12-31
     - key: apply-plan
-      name: Apply an approved plan
+      # Rovo shows this name and the inputs below when it asks the user to confirm.
+      name: Save new shoot days to Jira
       function: agent-apply-plan
       actionVerb: UPDATE
       description: >
@@ -80,6 +81,13 @@ modules:
         exact plan and clearly approved it in a later message. A "what if" question is never
         approval.
       inputs:
+        changes:
+          title: What will change
+          type: string
+          required: true
+          description: >
+            The "changes" text returned with the plan, copied exactly. The user reads it before
+            confirming.
         planId:
           title: Plan ID
           type: string
