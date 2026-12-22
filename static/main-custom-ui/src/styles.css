@@ -148,6 +148,12 @@ fieldset:disabled .button {
 /* Disruption controls */
 .controls { display: flex; flex-direction: column; gap: 12px; }
 .controls__groups { display: flex; flex-wrap: wrap; gap: 16px 32px; }
+/* The Atlassian reset adds space above a form, which put the cast boxes lower than the dates. */
+.controls form { margin: 0; }
+.dates { display: flex; flex-wrap: wrap; gap: 8px; }
+/* Equal places for five dates, so that the right arrow stays put on a page with fewer. */
+.dates--paged { display: grid; grid-template-columns: repeat(5, 104px); }
+.dates--paged .button { padding-inline: 4px; }
 fieldset {
   border: 0;
   margin: 0;
@@ -234,15 +240,16 @@ legend {
 
 /* Stripboard */
 .week-nav { display: flex; align-items: center; gap: 8px; margin-left: 8px; font-weight: 700; }
-.week-nav__arrow { min-width: 34px; padding: 4px 8px; }
-.week-nav__arrow[aria-disabled='true'],
-.week-nav__arrow[aria-disabled='true']:hover { opacity: 0.4; border-color: var(--line); cursor: default; }
+.arrow { min-width: 34px; padding: 4px 8px; }
+.arrow[aria-disabled='true'],
+.arrow[aria-disabled='true']:hover { opacity: 0.4; border-color: var(--line); cursor: default; }
 .week-nav__hint { color: var(--accent); }
 .board-head { align-items: center; margin-bottom: -6px; }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; color: var(--muted); font-size: 12px; }
 .legend li { display: flex; align-items: center; gap: 5px; }
 .legend__swatch { width: 14px; height: 14px; border-radius: 3px; }
 
+.board__empty { grid-column: 1 / -1; margin: 0; padding: 48px 16px; text-align: center; color: var(--muted); }
 .board {
   position: relative; /* keeps the hidden labels in off-screen days from widening the page */
   display: grid;
@@ -385,6 +392,7 @@ legend {
 /* Narrow window: days stack, and each finding stacks too. */
 @media (max-width: 720px) {
   .page { padding: 12px; }
+  .dates--paged { display: flex; }
   .board {
     grid-auto-flow: row;
     grid-auto-columns: auto;

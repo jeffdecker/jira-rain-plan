@@ -176,6 +176,9 @@ export default function App() {
             </ul>
           </div>
           <div className={`board${proposed ? ' board--proposed' : ''}`}>
+            {weeks[weekIndex].columns.length === 0 && (
+              <p className="board__empty">No shoot days in the week of {formatDay(weeks[weekIndex].monday)}.</p>
+            )}
             {weeks[weekIndex].columns.map((column) => (
               <DayColumn
                 key={column.date}

@@ -1,27 +1,12 @@
 import React from 'react';
 import { count } from '../lib/plan.js';
+import Arrow from './Arrow.jsx';
 
-/**
- * Left and right arrows around the week number.
- *
- * At either end the arrow is marked with aria-disabled instead of disabled. A disabled button
- * loses the keyboard focus, which would strand someone who is paging with the keyboard.
- */
+/** Left and right arrows around the week number. */
 export default function WeekNav({ weeks, index, onChange }) {
-  const arrow = (step, symbol, label) => {
-    const atEnd = !weeks[index + step];
-    return (
-      <button
-        type="button"
-        className="button week-nav__arrow"
-        aria-label={label}
-        aria-disabled={atEnd}
-        onClick={() => !atEnd && onChange(weeks[index + step].monday)}
-      >
-        <span aria-hidden="true">{symbol}</span>
-      </button>
-    );
-  };
+  const arrow = (step, symbol, label) => (
+    <Arrow symbol={symbol} label={label} atEnd={!weeks[index + step]} onClick={() => onChange(weeks[index + step].monday)} />
+  );
 
   // Without this, a move to a week that is not on screen would be easy to miss.
   const elsewhere = weeks.flatMap((week, i) => (i !== index && week.arriving > 0 ? [`${count(week.arriving, 'scene')} moving to Week ${i + 1}`] : []));

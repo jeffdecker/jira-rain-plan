@@ -1,15 +1,24 @@
 import React, { useState } from 'react';
 import { formatDay } from '../../../../src/shared/dates.js';
-import { castNames } from '../lib/plan.js';
+import { castNames, inPages } from '../lib/plan.js';
+import Arrow from './Arrow.jsx';
 
 /** The choice that marks someone out on every shoot day, for example for jury duty. */
 const EVERY_DAY = 'every-day';
+
+/** How many shoot days the rain buttons show at once: a normal week. */
+const DATES_PER_PAGE = 5;
 
 /** Where the producer says what went wrong. Several marks can be on at once. */
 export default function DisruptionControls({ schedule, disruption, disabled, onToggleRain, onAddCastOut, onRemoveCastOut, onRemoveExtraWeek, onClear }) {
   const names = castNames(schedule.scenes);
   const [name, setName] = useState('');
   const [date, setDate] = useState('');
+
+  const pages = inPages(schedule.days, DATES_PER_PAGE);
+  const [page, setPage] = useState(0);
+  // The shoot can get shorter, for example after a reset.
+  const shownPage = Math.min(page, pages.length - 1);
 
   // Ignore a remembered choice that no longer exists, for example after a reset.
   const chosenName = names.includes(name) ? name : '';
@@ -40,15 +49,23 @@ export default function DisruptionControls({ schedule, disruption, disabled, onT
         <fieldset disabled={disabled}>
           <legend>Rained out (pick a shoot day)</legend>
           <div className="row">
-            {schedule.days.map((day) => {
-              const on = disruption.rainDates.includes(day);
-              return (
-                <button key={day} type="button" className="button button--toggle" aria-pressed={on} onClick={() => onToggleRain(day)}>
-                  {on && <span aria-hidden="true">✓ </span>}
-                  {formatDay(day)}
-                </button>
-              );
-            })}
+            {pages.length > 1 && (
+              <Arrow symbol="←" label="Earlier shoot days" atEnd={shownPage === 0} onClick={() => setPage(shownPage - 1)} />
+            )}
+            <div className={pages.length > 1 ? 'dates dates--paged' : 'dates'}>
+              {pages[shownPage].map((day) => {
+                const on = disruption.rainDates.includes(day);
+                return (
+                  <button key={day} type="button" className="button button--toggle" aria-pressed={on} onClick={() => onToggleRain(day)}>
+                    {on && <span aria-hidden="true">✓ </span>}
+                    {formatDay(day)}
+                  </button>
+                );
+              })}
+            </div>
+            {pages.length > 1 && (
+              <Arrow symbol="→" label="Later shoot days" atEnd={shownPage === pages.length - 1} onClick={() => setPage(shownPage + 1)} />
+            )}
           </div>
         </fieldset>
 
