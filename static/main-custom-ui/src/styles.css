@@ -1,0 +1,366 @@
+/*
+ * All styles live here: the manifest does not allow injected <style> tags.
+ * Dark background like the thumbnail, so that the strip colors stand out.
+ */
+:root {
+  --bg: #14212e;
+  --panel: #1d2e3f;
+  --line: #3a5066;
+  --text: #f4f7fa;
+  --muted: #b4c4d4;
+  --ink: #14212e; /* dark text on light strips and buttons */
+  --accent: #ffcb3d;
+  --good: #63bf8a;
+  --bad: #ff8f80;
+  --rain: #6fb1ea;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  color-scheme: dark;
+  font: 14px/1.4 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+  color: inherit;
+}
+h1 { font-size: 24px; }
+h2 { font-size: 16px; }
+h3 { font-size: 14px; }
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+li + li { margin-top: 0; }
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+}
+.page__header,
+.board-head,
+.proposal__head,
+.notice {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+.page__header p,
+.hint,
+.empty p { color: var(--muted); }
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 16px;
+}
+
+/* Buttons and selects */
+.button,
+.chip,
+select {
+  font: inherit;
+  min-height: 34px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: #26405a;
+  color: var(--text);
+  padding: 4px 12px;
+  cursor: pointer;
+}
+.button:hover:not(:disabled),
+.chip:hover:not(:disabled) { border-color: var(--text); }
+.button:disabled,
+.chip:disabled,
+select:disabled,
+fieldset:disabled .button {
+  opacity: 0.55;
+  cursor: default;
+}
+.button--primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--ink);
+  font-weight: 700;
+}
+.button--danger {
+  background: var(--bad);
+  border-color: var(--bad);
+  color: var(--ink);
+  font-weight: 700;
+}
+.button--quiet {
+  background: transparent;
+  border-color: transparent;
+  color: var(--muted);
+  text-decoration: underline;
+}
+.button--toggle[aria-pressed='true'] {
+  background: var(--rain);
+  border-color: var(--rain);
+  color: var(--ink);
+  font-weight: 700;
+}
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+/* A yellow ring would vanish against a yellow button. */
+.button--primary:focus-visible { outline-color: var(--text); }
+
+/* Disruption controls */
+.controls { display: flex; flex-direction: column; gap: 12px; }
+.controls__groups { display: flex; flex-wrap: wrap; gap: 16px 32px; }
+fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+legend {
+  padding: 0;
+  margin-bottom: 6px;
+  color: var(--muted);
+}
+.marks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.marks ul { display: contents; }
+.marks__label { font-weight: 700; }
+.chip {
+  border-color: var(--accent);
+  border-radius: 999px;
+}
+
+/* Proposal and notices */
+.proposal {
+  border: 2px dashed var(--accent);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.proposal--clear { border: 2px solid var(--good); }
+.proposal__badge,
+.tag {
+  display: inline-block;
+  background: var(--accent);
+  color: var(--ink);
+  font-weight: 700;
+  border-radius: 4px;
+  padding: 1px 8px;
+}
+.proposal__badge { margin-bottom: 6px; }
+.findings li {
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) 2fr minmax(130px, auto);
+  gap: 4px 16px;
+  padding: 6px 0;
+  border-top: 1px solid var(--line);
+}
+.findings__result { font-weight: 700; text-align: right; }
+.unscheduled {
+  border: 1px solid var(--bad);
+  border-left-width: 6px;
+  border-radius: 6px;
+  padding: 12px;
+}
+.unscheduled > p { margin: 4px 0 8px; }
+.notice { border-left-width: 8px; }
+.notice--good { border-color: var(--good); }
+.notice--warn { border-color: var(--accent); }
+.notice--bad { border-color: var(--bad); }
+.empty {
+  text-align: center;
+  padding: 48px 16px;
+}
+.empty p {
+  max-width: 46em;
+  margin: 8px auto 16px;
+}
+
+.loading { display: flex; align-items: center; gap: 10px; }
+.spinner {
+  width: 16px;
+  height: 16px;
+  border: 3px solid var(--line);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Stripboard */
+.board-head { align-items: center; margin-bottom: -6px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; color: var(--muted); font-size: 12px; }
+.legend li { display: flex; align-items: center; gap: 5px; }
+.legend__swatch { width: 14px; height: 14px; border-radius: 3px; }
+
+.board {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(180px, 1fr);
+  gap: 10px;
+  overflow-x: auto;
+  padding: 4px;
+}
+.day {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px;
+  min-width: 0;
+}
+.board--proposed .day { border-style: dashed; }
+/* Diagonal lines suggest rain. The words "Rained out" say it too. */
+.day--rain {
+  border-color: var(--rain);
+  background: repeating-linear-gradient(115deg, var(--panel) 0 9px, #2a4762 9px 11px);
+}
+.day__header { display: flex; flex-direction: column; gap: 4px; }
+.day__header h3 { font-size: 16px; }
+.day__minutes { color: var(--muted); }
+.day__minutes strong { color: var(--text); }
+.day__bar {
+  width: 100%;
+  height: 6px;
+  border: 0;
+  border-radius: 3px;
+  appearance: none;
+  background: var(--bg);
+  overflow: hidden;
+}
+.day__bar::-webkit-progress-bar { background: var(--bg); }
+.day__bar::-webkit-progress-value { background: var(--muted); }
+.day__bar::-moz-progress-bar { background: var(--muted); }
+.day__flag {
+  align-self: flex-start;
+  background: var(--rain);
+  color: var(--ink);
+  font-weight: 700;
+  border-radius: 4px;
+  padding: 1px 8px;
+}
+.day__away { color: var(--muted); font-size: 12px; }
+.day__strips { display: flex; flex-direction: column; gap: 6px; }
+.day__empty,
+.day__left li {
+  border: 1px dashed var(--line);
+  border-radius: 6px;
+  padding: 8px;
+  color: var(--muted);
+  font-size: 12px;
+  background: var(--bg);
+}
+.day__left { display: flex; flex-direction: column; gap: 4px; }
+
+/* Strip colors from APP_PLAN.md, always with dark text */
+.strip--int-day { background: #fbfaf5; }
+.strip--ext-day { background: #ffcb3d; }
+.strip--int-night { background: #6fb1ea; }
+.strip--ext-night { background: #63bf8a; }
+.strip {
+  color: var(--ink);
+  border-radius: 6px;
+  padding: 8px 10px;
+  overflow-wrap: anywhere;
+}
+.strip__top {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.strip__title { margin: 2px 0; }
+.strip__detail,
+.strip__minutes { font-size: 13px; }
+.strip__minutes { font-weight: 700; }
+.strip--moved {
+  outline: 3px solid var(--text);
+  outline-offset: 1px;
+  animation: arrive 0.45s ease-out;
+}
+.strip__move {
+  border-top: 1px solid rgb(20 33 46 / 40%);
+  margin-top: 6px;
+  padding-top: 6px;
+  font-size: 12px;
+}
+.strip__from { font-weight: 700; margin-bottom: 2px; }
+.strip .tag {
+  background: var(--ink);
+  color: var(--text);
+}
+@keyframes arrive {
+  from { opacity: 0; transform: translateY(-10px); }
+}
+
+.confirm {
+  background: var(--panel);
+  border: 2px solid var(--bad);
+  border-radius: 8px;
+  padding: 12px;
+  max-width: 420px;
+}
+.confirm p { margin-bottom: 8px; }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Narrow window: days stack, and each finding stacks too. */
+@media (max-width: 720px) {
+  .page { padding: 12px; }
+  .board {
+    grid-auto-flow: row;
+    grid-auto-columns: auto;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .findings li { grid-template-columns: minmax(0, 1fr); }
+  .findings__result { text-align: left; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .strip--moved,
+  .spinner { animation: none; }
+}
