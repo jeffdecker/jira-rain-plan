@@ -1,0 +1,281 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { storageKeys } from '../../src/shared/contracts.js';
+import { DAYS, failSceneWrites, PROJECT, reply, setup, USER } from './fakes.js';
+
+const datesOf = (world, ...numbers) => numbers.map((n) => world.jira.scene(n).property.shootDate);
+const keysOf = (world, ...numbers) => numbers.map((n) => world.jira.scene(n).key);
+const propertyWrites = (world) => world.jira.writes().filter((call) => call.path.includes('/properties/'));
+
+test('a plan is saved without changing Jira', async () => {
+  const world = setup();
+  await world.load();
+  world.jira.calls.length = 0;
+
+  const { ok, plan } = await world.simulate({
+    rainDates: [DAYS[3], DAYS[1], DAYS[3]],
+    castOut: [{ name: 'Maya', date: DAYS[2], extra: 'x' }, { name: 'Maya', date: DAYS[2] }],
+  });
+
+  assert.equal(ok, true);
+  assert.deepEqual(plan.disruption, {
+    rainDates: [DAYS[1], DAYS[3]],
+    castOut: [{ name: 'Maya', date: DAYS[2] }],
+  });
+  assert.deepEqual(world.engine.received.disruption, plan.disruption);
+  assert.equal(plan.moves.length, 2);
+  assert.equal(world.jira.writes().length, 0);
+  const saved = world.kvs.data.get(storageKeys.plan(plan.planId));
+  assert.equal(saved.projectId, PROJECT);
+  assert.equal(saved.accountId, USER);
+  assert.equal(saved.baseSchedule.scenes.length, 14);
+});
+
+test('bad input is refused', async () => {
+  const world = setup();
+  assert.equal((await world.simulate()).error.code, 'INVALID_INPUT', 'no scenes yet');
+  await world.load();
+
+  const bad = [
+    { rainDates: 'all week' },
+    { rainDates: ['2026-02-30'] },
+    { rainDates: ['2027-03-01'] }, // real, but not a shoot day
+    { rainDates: [20261231] },
+    { rainDates: Array(32).fill(DAYS[0]) },
+    { castOut: [null] },
+    { castOut: [{ name: 'Nobody', date: DAYS[0] }] },
+    { castOut: [{ name: 'Maya', date: 'Thursday' }] },
+    { castOut: {} },
+    { castOut: Array(101).fill({ name: 'Maya', date: DAYS[0] }) },
+  ];
+  for (const payload of bad) {
+    const result = await world.simulate(payload);
+    assert.equal(result.error?.code, 'INVALID_INPUT', JSON.stringify(payload).slice(0, 80));
+  }
+  assert.equal([...world.kvs.data.keys()].filter((key) => key.startsWith('plan:')).length, 0);
+});
+
+test('approve writes only the planned moves and keeps other property fields', async () => {
+  const world = setup();
+  await world.load();
+  world.jira.scene(10).property.note = 'keep me';
+  const { plan } = await world.simulate();
+  world.jira.calls.length = 0;
+
+  const result = await world.apply(plan.planId);
+
+  assert.equal(result.ok, true);
+  assert.deepEqual(result.updated, keysOf(world, 10, 11));
+  assert.deepEqual(result.failed, []);
+  assert.deepEqual(datesOf(world, 10, 11), [DAYS[0], DAYS[1]]);
+  assert.equal(world.jira.scene(10).duedate, DAYS[0]);
+  assert.equal(world.jira.scene(10).property.note, 'keep me');
+  assert.equal(world.jira.writes().length, 4); // two properties and two due dates
+  assert.deepEqual(result.schedule, (await world.read()).schedule);
+});
+
+test('applying a fully applied plan again writes nothing', async () => {
+  const world = setup();
+  const plan = await world.planned();
+  await world.apply(plan.planId);
+  world.jira.calls.length = 0;
+
+  const again = await world.apply(plan.planId);
+
+  assert.equal(again.ok, true);
+  assert.deepEqual(again.updated, keysOf(world, 10, 11));
+  assert.equal(world.jira.writes().length, 0);
+});
+
+test('a plan is refused if the schedule changed', async () => {
+  const world = setup();
+  const plan = await world.planned();
+  world.jira.scene(2).property.shootDate = DAYS[4];
+
+  const result = await world.apply(plan.planId);
+
+  assert.equal(result.error.code, 'SCHEDULE_CHANGED');
+  assert.equal(world.jira.writes().length, 0);
+});
+
+test('only the same user in the same project can apply a plan', async () => {
+  const world = setup();
+  const plan = await world.planned();
+
+  const otherUser = await world.apply(plan.planId, { accountId: 'account-other' });
+  const otherProject = await world.apply(plan.planId, { projectId: '10001' });
+  const unknown = await world.apply('plan-999');
+  const nonsense = await world.apply({ id: 1 });
+
+  for (const result of [otherUser, otherProject, unknown, nonsense]) {
+    assert.equal(result.error.code, 'PLAN_NOT_FOUND');
+  }
+  assert.equal(world.jira.writes().length, 0);
+});
+
+test('a plan older than a day is refused even if storage still returns it', async () => {
+  const world = setup();
+  const plan = await world.planned();
+  world.time += 24 * 60 * 60 * 1000;
+
+  assert.equal((await world.apply(plan.planId)).error.code, 'PLAN_NOT_FOUND');
+  assert.equal(world.jira.writes().length, 0);
+});
+
+test('after a partial failure, a retry writes only what is left', async () => {
+  const world = setup();
+  const plan = await world.planned();
+  world.jira.intercept = failSceneWrites(world.jira, 500, [11]);
+
+  const first = await world.apply(plan.planId);
+  assert.equal(first.ok, true);
+  assert.deepEqual(first.updated, keysOf(world, 10));
+  assert.deepEqual(first.failed, keysOf(world, 11));
+
+  world.jira.intercept = null;
+  world.jira.calls.length = 0;
+  const retry = await world.apply(plan.planId);
+
+  assert.deepEqual(retry.updated, keysOf(world, 10, 11));
+  assert.deepEqual(retry.failed, []);
+  assert.equal(propertyWrites(world).length, 1);
+  assert.deepEqual(datesOf(world, 10, 11), [DAYS[0], DAYS[1]]);
+});
+
+test('a retry is refused after somebody else edits the schedule', async () => {
+  for (const edited of [2, 10]) {
+    const world = setup();
+    const plan = await world.planned();
+    world.jira.intercept = failSceneWrites(world.jira, 500, [11]);
+    await world.apply(plan.planId);
+    world.jira.intercept = null;
+    world.jira.scene(edited).property.shootDate = DAYS[4];
+    world.jira.calls.length = 0;
+
+    const retry = await world.apply(plan.planId);
+
+    assert.equal(retry.error.code, 'SCHEDULE_CHANGED');
+    assert.equal(world.jira.writes().length, 0);
+  }
+});
+
+test('a change that Jira saved but reported as failed counts as done', async () => {
+  const world = setup();
+  const plan = await world.planned();
+  world.jira.intercept = (call) => {
+    const id = call.path.match(/\/issue\/(\d+)\/properties\//)?.[1];
+    if (id) {
+      world.jira.issues.get(id).property = call.body;
+      return reply(504);
+    }
+  };
+
+  const result = await world.apply(plan.planId);
+
+  assert.deepEqual(result.failed, []);
+  assert.deepEqual(result.updated, keysOf(world, 10, 11));
+  assert.equal(world.jira.scene(10).duedate, DAYS[0]);
+  assert.equal(world.jira.scene(11).duedate, DAYS[1]);
+});
+
+test('a due date that cannot be set is not a failed scene', async () => {
+  const world = setup();
+  const plan = await world.planned();
+  world.jira.intercept = (call) => {
+    if (call.method === 'PUT' && /\/issue\/\d+$/.test(call.path)) return reply(400);
+  };
+
+  const result = await world.apply(plan.planId);
+
+  assert.deepEqual(result.failed, []);
+  assert.deepEqual(datesOf(world, 10, 11), [DAYS[0], DAYS[1]]);
+  assert.equal(world.jira.scene(10).duedate, DAYS[3]);
+});
+
+test('a rate limited write is repeated after the time Jira asks for', async () => {
+  const world = setup();
+  const plan = await world.planned();
+  let limited = false;
+  world.jira.intercept = (call) => {
+    if (!limited && call.method === 'PUT') {
+      limited = true;
+      return reply(429, {}, { 'Retry-After': '2' });
+    }
+  };
+  const started = world.time;
+
+  const result = await world.apply(plan.planId);
+
+  assert.deepEqual(result.failed, []);
+  assert.equal(world.time - started, 2000);
+});
+
+test('a wait longer than the time left is not attempted', async () => {
+  const world = setup();
+  const plan = await world.planned();
+  world.jira.intercept = (call) => {
+    if (call.method === 'PUT') return reply(429, {}, { 'Retry-After': '60' });
+  };
+  const started = world.time;
+
+  const result = await world.apply(plan.planId);
+
+  assert.deepEqual(result.failed, keysOf(world, 10, 11));
+  assert.equal(world.time, started);
+});
+
+test('writes stop when time is short, and the rest can be retried', async () => {
+  const world = setup({ targets: { 1: 1, 2: 1, 3: 1, 4: 2, 5: 2, 6: 2, 7: 0, 8: 0 } });
+  const plan = await world.planned();
+  // Every property write takes 10 seconds.
+  world.jira.intercept = (call) => {
+    if (call.path.includes('/properties/')) world.time += 10_000;
+  };
+
+  const first = await world.apply(plan.planId);
+  assert.ok(first.failed.length > 0);
+  assert.equal(first.updated.length + first.failed.length, 8);
+
+  world.jira.intercept = null;
+  const retry = await world.apply(plan.planId);
+  assert.equal(retry.updated.length, 8);
+  assert.deepEqual(retry.failed, []);
+});
+
+test('a day keeps its column after its last scene moves away', async () => {
+  const world = setup({ targets: { 13: 0, 14: 0 } });
+  const plan = await world.planned();
+
+  await world.apply(plan.planId);
+
+  assert.deepEqual((await world.read()).schedule.days, DAYS);
+});
+
+test('permission errors are explained', async () => {
+  const world = setup();
+  const plan = await world.planned();
+
+  world.jira.canEdit = false;
+  const write = await world.apply(plan.planId);
+  assert.equal(write.error.code, 'NO_PERMISSION');
+  assert.match(write.error.message, /permission/);
+
+  for (const status of [401, 403]) {
+    world.jira.intercept = () => reply(status);
+    for (const result of [await world.read(), await world.simulate(), await world.load()]) {
+      assert.equal(result.error.code, 'NO_PERMISSION');
+    }
+  }
+});
+
+test('an issue error from bulkfetch stops planning', async () => {
+  const world = setup();
+  await world.load();
+  world.jira.intercept = (call) => {
+    if (call.path === '/rest/api/3/issue/bulkfetch') {
+      return reply(200, { issues: [], issueErrors: [{ id: '1', errorMessage: 'try later' }] });
+    }
+  };
+
+  assert.equal((await world.simulate()).error.code, 'JIRA_ERROR');
+});
