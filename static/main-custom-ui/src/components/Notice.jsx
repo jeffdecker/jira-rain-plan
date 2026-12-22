@@ -3,9 +3,10 @@ import React, { useEffect, useRef } from 'react';
 /** The result of the last action: a confirmation, or what went wrong and what to do next. */
 export default function Notice({ notice, busy, onApprove, onReload, onPlanAgain, onDismiss }) {
   const box = useRef(null);
-  // Move focus here, because the button that was pressed has usually disappeared.
+  // Move focus here, because the button that was pressed has usually disappeared. Not for a
+  // background update: the user may be typing in Rovo chat.
   useEffect(() => {
-    box.current?.focus();
+    if (!notice.background) box.current?.focus();
   }, [notice]);
 
   const action = (label, onClick, primary = true) => (
@@ -21,6 +22,7 @@ export default function Notice({ notice, busy, onApprove, onReload, onPlanAgain,
   // One entry per kind of notice: its tone, words and buttons.
   const content = {
     success: () => ({ tone: 'good', title: notice.message }),
+    updated: () => ({ tone: 'good', title: 'The board was updated', text: notice.message }),
     approved: () => ({
       tone: 'good',
       title: 'Approved. Jira is updated.',
