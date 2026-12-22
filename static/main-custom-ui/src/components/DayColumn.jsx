@@ -7,9 +7,12 @@ import Strip from './Strip.jsx';
 export default function DayColumn({ column, rained, castOut }) {
   const { date, minutes, minutesBefore, scenes, left, unavailable } = column;
   const headingId = `day-${date}`;
+  // Possible after Approve: an unscheduled scene keeps its old date in Jira, and its old
+  // time may have been given to a scene that moved there.
+  const over = minutes - MAX_MINUTES_PER_DAY;
 
   return (
-    <section className={`day${rained ? ' day--rain' : ''}`} aria-labelledby={headingId}>
+    <section className={`day${rained ? ' day--rain' : ''}${over > 0 ? ' day--over' : ''}`} aria-labelledby={headingId}>
       <header className="day__header">
         <h3 id={headingId}>{formatDay(date)}</h3>
         <p className="day__minutes">
@@ -23,6 +26,7 @@ export default function DayColumn({ column, rained, castOut }) {
           value={Math.min(minutes, MAX_MINUTES_PER_DAY)}
           aria-label={`Planned time on ${formatDay(date)}`}
         />
+        {over > 0 && <p className="day__flag day__flag--over">{over} min over the limit</p>}
         {rained && <p className="day__flag">Rained out</p>}
         {castOut.map((name) => (
           <p className="day__flag" key={name}>

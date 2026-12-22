@@ -278,6 +278,9 @@ legend {
   border-radius: 4px;
   padding: 1px 8px;
 }
+.day__flag--over { background: var(--bad); }
+.day--over .day__bar::-webkit-progress-value { background: var(--bad); }
+.day--over .day__bar::-moz-progress-bar { background: var(--bad); }
 .day__away { color: var(--muted); font-size: 12px; }
 .day__strips { display: flex; flex-direction: column; gap: 6px; }
 .day__empty,

@@ -32,6 +32,11 @@ export function useBoard() {
   // The message about the last action. See components/Notice.jsx for the kinds.
   const [notice, setNotice] = useState(null);
 
+  // The marks behind a plan that was not fully applied. A partial approval clears the marks
+  // from the screen, but "Make a new plan" and "Reload board" need them again.
+  const unfinished = useRef(NOTHING);
+  const marksToPlan = (current) => (hasDisruption(current) ? current : unfinished.current);
+
   // A ref changes immediately, unlike state, so a fast double click cannot start two runs.
   const running = useRef(false);
   const exclusive = useCallback(async (label, task) => {
@@ -55,7 +60,7 @@ export function useBoard() {
           setSchedule(response.schedule);
           setNotice(null);
           // A new object, even with the same marks, makes the effect below plan again.
-          setDisruption((current) => ({ ...prune(current, response.schedule) }));
+          setDisruption((current) => ({ ...prune(marksToPlan(current), response.schedule) }));
         } else {
           setLoadError(response.error.message);
         }
@@ -94,6 +99,7 @@ export function useBoard() {
   /** Every change to the marks also clears the message about an earlier action. */
   const change = (update) => {
     if (running.current) return;
+    unfinished.current = NOTHING;
     setNotice(null);
     setDisruption(update);
   };
@@ -116,14 +122,20 @@ export function useBoard() {
   const discard = () => change(NOTHING);
 
   /** Plan the same marks again, after an error or an expired plan. */
-  const planAgain = () => change((d) => ({ ...d }));
+  const planAgain = () => {
+    const marks = marksToPlan(disruption); // read before change() forgets them
+    change({ ...prune(marks, schedule) });
+  };
 
   /** Approve, and also Retry: both send the same planId. */
   const approve = (planId) =>
     exclusive('apply', async () => {
+      if (hasDisruption(disruption)) unfinished.current = disruption;
       const response = await backend.applyPlan(planId);
       if (response.ok) {
         setSchedule(response.schedule);
+        setLoadError('');
+        if (!response.failed.length) unfinished.current = NOTHING;
         setDisruption(NOTHING);
         setNotice(
           response.failed.length
@@ -133,11 +145,14 @@ export function useBoard() {
         return;
       }
       const { code, message } = response.error;
-      if (code === ERRORS.SCHEDULE_CHANGED) setNotice({ kind: 'changed', message });
-      else if (code === ERRORS.PLAN_NOT_FOUND) setNotice({ kind: 'expired', message });
-      else if (code === backend.NO_ANSWER) setNotice({ kind: 'unknown', planId, message });
-      // A retry that fails keeps the list of what was and was not updated.
-      else setNotice((old) => ({ kind: 'failed', planId, message, previous: old?.kind === 'partial' ? old : old?.previous }));
+      const kind =
+        {
+          [ERRORS.SCHEDULE_CHANGED]: 'changed',
+          [ERRORS.PLAN_NOT_FOUND]: 'expired',
+          [backend.NO_ANSWER]: 'unknown',
+        }[code] ?? 'failed';
+      // After a failed retry, keep the list of what was and was not updated ("previous").
+      setNotice((old) => ({ kind, planId, message, previous: old?.kind === 'partial' ? old : old?.previous }));
     });
 
   const loadSample = (reset) =>
@@ -149,6 +164,8 @@ export function useBoard() {
         return;
       }
       setSchedule(response.schedule);
+      setLoadError('');
+      unfinished.current = NOTHING;
       setDisruption(NOTHING);
       setNotice({
         kind: 'success',
@@ -161,6 +178,9 @@ export function useBoard() {
   return {
     schedule, loadError, disruption, plan, planError, planning, busy, notice,
     reload, toggleRain, addCastOut, removeCastOut, discard, planAgain, approve, loadSample,
-    dismiss: () => setNotice(null),
+    dismiss: () => {
+      unfinished.current = NOTHING;
+      setNotice(null);
+    },
   };
 }

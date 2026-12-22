@@ -12,7 +12,8 @@
  * Add ?mock=<name> to the address to see other states (combine with commas):
  *   empty, slow, loadError, loadReject, simError, simReject, notOptimal,
  *   partial (Approve partly fails, Retry works), changed (SCHEDULE_CHANGED),
- *   applyReject, expired
+ *   applyReject, expired, retryExpired (with partial: the Retry finds the plan expired),
+ *   overbooked (Monday starts over the daily limit)
  */
 import { ERRORS, REASONS, RESOLVERS } from '../../../../src/shared/contracts.js';
 import { addDays, formatDay, nextMonday } from '../../../../src/shared/dates.js';
@@ -23,6 +24,9 @@ const monday = nextMonday(new Date().toISOString().slice(0, 10));
 const day = (offset) => addDays(monday, offset);
 
 let schedule = flags.has('empty') ? { days: [], scenes: [], castUnavailable: [] } : buildSampleShoot(monday);
+if (flags.has('overbooked')) {
+  for (const scene of schedule.scenes) if (scene.sceneNumber === 4 || scene.sceneNumber === 5) scene.shootDate = day(0);
+}
 const plans = new Map();
 let partialDone = false;
 
@@ -58,7 +62,7 @@ export async function mockInvoke(name, payload) {
     if (flags.has('applyReject')) throw new Error('mock timeout');
     if (flags.has('changed')) return fail(ERRORS.SCHEDULE_CHANGED, 'The schedule changed after this plan was made, so nothing was updated.');
     const plan = plans.get(payload.planId);
-    if (!plan || flags.has('expired')) return fail(ERRORS.PLAN_NOT_FOUND, 'This plan has expired.');
+    if (!plan || flags.has('expired') || (flags.has('retryExpired') && partialDone)) return fail(ERRORS.PLAN_NOT_FOUND, 'This plan has expired.');
 
     const holdBack = flags.has('partial') && !partialDone ? plan.moves.slice(-1) : [];
     partialDone = true;
