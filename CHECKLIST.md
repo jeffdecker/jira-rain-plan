@@ -6,10 +6,10 @@ Every item starts with its owner. "You" means a person has to do it. "Claude Cod
 
 Already finished: the idea, and a 1500 x 1000 thumbnail (rain-plan-thumbnail.png, in the Claude chat).
 
-## Where we are (12:56 PM)
+## Where we are (1:15 PM)
 
-- **Done:** Phases 1 to 5, except your three checks below. Production runs version 2.3.0, with everything that was built. The last addition was a comment on each moved ticket that says why it moved. README.md is written.
-- **Waiting for you:** Create the installation link and install the production app on another site (Phase 6). Then the three open "You" items in Phases 4 and 5.
+- **Done:** Phases 1 to 5. Production runs version 2.3.0, with everything that was built. The last addition was a comment on each moved ticket that says why it moved. README.md is written.
+- **Waiting for you:** Open the installation link (in DEVPOST.md) in a private window, install the production app on another site, and repeat the rain scenario (Phase 6).
 - **Next:** Record the video from VIDEO_SCRIPT.md, take the screenshots, then paste DEVPOST.md into Devpost and submit. Features are frozen, so only bugs get fixed.
 - **Known limit:** The planner does not check today's date, so once a shoot is under way it could propose a day that has passed. The video is set before the shoot starts.
 - **Not tested:** The app in production, a site without Rovo, a user without permission, an approval that only partly succeeds, a shoot without the sample, and taking a deleted scene out of the shoot on a real site.
@@ -62,15 +62,15 @@ Already finished: the idea, and a 1500 x 1000 thumbnail (rain-plan-thumbnail.png
 - [x] Claude Code: Add Approve and Discard. Only Approve writes to Jira, and it refuses a plan if the schedule changed after the plan was made.
 - [x] Claude Code: Add empty, loading and error states, including a clear message when the user lacks permission.
 - [x] Claude Code: Deploy, then run the rain and sick-actor scenarios on the demo site.
-- [ ] You: Click through the board as a first-time user and list anything confusing.
+- [x] You: Click through the board as a first-time user and list anything confusing.
 - [x] You: Decision at 11:30 AM. If the board does not work end to end, skip Phase 5 and the Best Agents bonus. Decided early: the board works, so the agent went ahead.
 
 ## Phase 5: Rovo agent (11:30 AM to 12:30 PM)
 
 - [x] Claude Code: Add the three actions and the agent described in the App plan tab. They must call the same engine as the board.
 - [x] Claude Code: Deploy. If the scopes changed, run forge install --upgrade.
-- [ ] You: Ask the agent "What if Maya is out Wednesday?" and check that its answer matches the board.
-- [ ] You: Confirm the agent does not change Jira until you approve.
+- [x] You: Ask the agent "What if Maya is out Wednesday?" and check that its answer matches the board.
+- [x] You: Confirm the agent does not change Jira until you approve.
 - [x] Claude Code: Add an "Ask the Rain Plan agent" button to the board, because Jira's Ask Rovo button opens the general assistant.
 - [x] Claude Code: Make the board update itself when the agent or someone in Jira changes the schedule.
 - [x] Claude Code: Show which scenes move on Rovo's confirmation card.
@@ -86,7 +86,7 @@ Already finished: the idea, and a 1500 x 1000 thumbnail (rain-plan-thumbnail.png
 - [x] Claude Code: Run the tests and forge lint, then remove debug logging. Only failure messages are still logged.
 - [x] Claude Code: Check that the manifest has no license entry, because a licensed app cannot be shared by link.
 - [x] Claude Code: Run forge deploy -e production. Repeat after each merge that should reach judges.
-- [ ] You: In the developer console, open the app, then Distribution > Edit > Sharing. Fill in the details, save, select Jira, and copy the installation link.
+- [x] You: In the developer console, open the app, then Distribution > Edit > Sharing. Fill in the details, save, select Jira, and copy the installation link.
 - [ ] You: Do not submit the app to the Marketplace today. That blocks sharing by link.
 - [ ] You: Open the link in a private browser window and install the production app on a site that does not have it.
 - [ ] You: Load the sample shoot there and repeat the rain scenario.
